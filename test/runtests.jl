@@ -29,7 +29,7 @@ function run_solution(input_path, day_num_str)
     return result
 end
 
-@testset "AoC2024.jl" begin
+@testset "Advent of Code 2024" begin
     cookie = ""
     for day_num in 1:25
         day_num_str = "day" * lpad(day_num, 2, '0')
