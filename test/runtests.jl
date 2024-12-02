@@ -1,6 +1,8 @@
 using AoC2024
 using Test
 
+@enum Language Julia Cpp
+
 pkg_dir = dirname(dirname(pathof(AoC2024)))
 
 function get_all_inputs_solutions(day_num_str)
@@ -18,27 +20,41 @@ function get_all_inputs_solutions(day_num_str)
     return pairs
 end
 
-function run_solution(input_path, day_num_str)
-    original_stdout = stdout
-    rd, wr = redirect_stdout()
-    func = getproperty(AoC2024, Symbol(day_num_str))
-    func(input_path)
-    close(wr)
-    redirect_stdout(original_stdout)
-    return readlines(rd)
+function run_solution(input_path, day_num_str, ::Val{Cpp})
+    return readlines(`bazel run //src/cpp:$day_num_str $input_path`)
 end
+
+function run_solution(input_path, day_num_str, ::Val{Julia})
+    if isdefined(AoC2024, Symbol(day_num_str))
+        original_stdout = stdout
+        rd, wr = redirect_stdout()
+        func = getproperty(AoC2024, Symbol(day_num_str))
+        func(input_path)
+        close(wr)
+        redirect_stdout(original_stdout)
+        return readlines(rd)
+    else
+        return ["", ""]
+    end
+end
+
+readlines(`bazel build //...`)
 
 for day_num in 1:25
     day_num_str = "day" * lpad(day_num, 2, '0')
-    input_path = joinpath(pkg_dir, "input", "$(day_num_str)_jerry.txt")
     inputs_solutions = get_all_inputs_solutions(day_num_str)
     isempty(inputs_solutions) && continue
 
     @testset verbose = true "$day_num_str" begin
-        for (input_path, reference_output) in inputs_solutions
-            isnothing(reference_output) && continue
-            for (p,r) in zip(run_solution(input_path, day_num_str), reference_output)
-                @test p == r
+        for lang in instances(Language)
+            @testset "$lang" begin
+                for (input_path, reference_output) in inputs_solutions
+                    isnothing(reference_output) && continue
+                    sols = run_solution(input_path, day_num_str, Val(lang))
+                    for (p,r) in zip(sols, reference_output)
+                        @test p == r
+                    end
+                end
             end
         end
     end
