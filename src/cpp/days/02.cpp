@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::cout << "P1: " << safe_count << std::endl;
+    std::cout << safe_count << std::endl;
 
     unordered_set<int> salvageable{};
     for (const auto r_idx : invalid_row_idx) {
@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
             }
         }
     }
-    std::cout << "P2: " << safe_count + salvageable.size() << std::endl;
+    std::cout << safe_count + salvageable.size() << std::endl;
 
     return 0;
 }

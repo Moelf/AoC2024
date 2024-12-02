@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
         sum += abs(left[idx] - right[idx]);
     }
 
-    std::cout << "p1: " << sum << std::endl;
+    std::cout << sum << std::endl;
 
     unordered_map<int, int> counts;
     for (const auto& v : right) {
@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
         p2 += counts[k] * k;
     });
 
-    std::cout << "p2: " << p2 << std::endl;
+    std::cout << p2 << std::endl;
 
     return 0;
 }
