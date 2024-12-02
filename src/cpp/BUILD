@@ -1,0 +1,15 @@
+cc_binary(
+    name = "day01",
+    srcs = ["01.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils"
+    ]
+)
+
+cc_binary(
+    name = "day02",
+    srcs = ["02.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils"
+    ]
+)
