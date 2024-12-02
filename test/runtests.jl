@@ -38,6 +38,8 @@ function run_solution(input_path, day_num_str, ::Val{Julia})
     end
 end
 
+readlines(`bazel build //...`)
+
 for day_num in 1:25
     day_num_str = "day" * lpad(day_num, 2, '0')
     inputs_solutions = get_all_inputs_solutions(day_num_str)
