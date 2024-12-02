@@ -14,11 +14,11 @@ vector<vector<int>> parseDay2(const vector<string>& lines) {
 
 bool isRowValid(const vector<int>& row) {
     bool increasing;
-    for (int idx = 1; idx < row.size(); idx++) {
+    for (size_t idx = 1; idx < row.size(); idx++) {
         if (idx == 1) {
             increasing = row[idx] > row[idx - 1];
         } else {
-            if (row[idx] > row[idx - 1] != increasing) {
+            if ((row[idx] > row[idx - 1]) != increasing) {
                 return false;
             }
         }
@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
     auto matrix = parseDay2(parsed_file);
     int safe_count = 0;
     vector<int> invalid_row_idx{};
-    for (int row_idx = 0; row_idx < matrix.size(); row_idx++) {
+    for (size_t row_idx = 0; row_idx < matrix.size(); row_idx++) {
         if (isRowValid(matrix[row_idx])) {
             safe_count++;
         } else {
@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
 
     unordered_set<int> salvageable{};
     for (const auto r_idx : invalid_row_idx) {
-        for (int item_idx = 0; item_idx < matrix[r_idx].size(); item_idx++) {
+        for (size_t item_idx = 0; item_idx < matrix[r_idx].size(); item_idx++) {
             auto & row = matrix[r_idx];
             vector<int> row_first_half(row.begin(), row.begin() + item_idx);
             std::copy(row.begin() + item_idx + 1, row.end(), std::back_inserter(row_first_half));
