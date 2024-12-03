@@ -3,8 +3,8 @@ module AoC2024
 using DelimitedFiles
 
 function countmap(xs)
-   Dict(
-       x => count(==(x), xs) for x in unique(xs)
+    Dict(
+        x => count(==(x), xs) for x in unique(xs)
     )
 end
 
@@ -36,6 +36,28 @@ function day02(path)
     lines = [parse.(Int, l) for l in str_lines]
     part1 = count(_issafe, lines)
     part2 = count(_damp, lines)
+    println(part1)
+    println(part2)
+end
+
+function day03(path)
+    re = r"mul\((\d+),(\d+)\)|do\(\)|don\'t\(\)"
+    part1 = part2 = 0
+    enabled = true
+    for l in eachline(path)
+        for p in eachmatch(re, l)
+            if p.match == "do()"
+                enabled = true
+            elseif p.match == "don't()"
+                enabled = false
+            else
+                num = parse(Int, p.captures[1]) * parse(Int, p.captures[2])
+                part1 += num
+                part2 += num * enabled
+
+            end
+        end
+    end
     println(part1)
     println(part2)
 end
