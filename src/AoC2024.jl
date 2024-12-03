@@ -41,21 +41,18 @@ function day02(path)
 end
 
 function day03(path)
-    re = r"mul\((\d+),(\d+)\)|do\(\)|don\'t\(\)"
+    re = r"mul\((\d+),(\d+)\)|do\(\)|don't\(\)"
     part1 = part2 = 0
     enabled = true
-    for l in eachline(path)
-        for p in eachmatch(re, l)
-            if p.match == "do()"
-                enabled = true
-            elseif p.match == "don't()"
-                enabled = false
-            else
-                num = parse(Int, p.captures[1]) * parse(Int, p.captures[2])
-                part1 += num
-                part2 += num * enabled
-
-            end
+    for l in eachline(path), p in eachmatch(re, l)
+        if p.match == "do()"
+            enabled = true
+        elseif p.match == "don't()"
+            enabled = false
+        else
+            num = parse(Int, p.captures[1]) * parse(Int, p.captures[2])
+            part1 += num
+            part2 += num * enabled
         end
     end
     println(part1)
