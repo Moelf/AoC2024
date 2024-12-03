@@ -50,7 +50,11 @@ function day03(path)
         elseif p.match == "don't()"
             enabled = false
         else
-            num = parse(Int, p.captures[1]) * parse(Int, p.captures[2])
+            d1, d2 = p.captures
+            if length(d1) > 3 || length(d2) > 3
+                continue
+            end
+            num = parse(Int, d1) * parse(Int, d2)
             part1 += num
             part2 += num * enabled
         end
