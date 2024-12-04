@@ -1,2 +1,6 @@
 build --cxxopt=-std=c++17
 build --cxxopt=-O2
+common:silent --noshow_progress
+common:silent --ui_event_filters=,+error,+fail
+common:silent --show_result=0
+common:silent --logging=1
