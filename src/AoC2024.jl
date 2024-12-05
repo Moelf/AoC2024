@@ -95,4 +95,43 @@ function day04(path)
     println(part2)
 end
 
+function _reorder!(updates, rules)
+    isordered = true
+    @label retry
+    for (i, u) in enumerate(updates)
+        related_rules = rules[last.(rules) .== u]
+        for j in i+1:lastindex(updates), r in related_rules
+            if updates[j] == first(r)
+                # swap them
+                isordered = false
+                updates[j], updates[i] = updates[i], updates[j]
+                @goto retry
+            end
+        end
+    end
+    return isordered
+end
+
+function day05(path)
+    rules_str, updates_str = split.(
+        split(read(path, String), "\n\n"),
+        '\n'; keepempty=false
+        )
+
+    rules = split.(rules_str, '|')
+    updates = split.(updates_str, ',')
+    part1 = part2 = 0
+    for u in updates
+        mid = parse(Int, u[end÷2+1])
+        isordered = _reorder!(u, rules)
+        newmid = parse(Int, u[end÷2+1])
+        if isordered
+            part1 += mid
+        else
+            part2 += newmid
+        end
+    end
+    println(part1)
+    println(part2)
+end
 end
