@@ -10,7 +10,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let task = &args[1];
     let input_filepath = &args[2];
     match task.as_str() {
-        "day1" => {
+        "day01" => {
             day1::solve(input_filepath)?;
             Ok(())
         }

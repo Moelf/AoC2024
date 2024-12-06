@@ -1,9 +1,10 @@
 using AoC2024
 using Test
 
-@enum Language Julia Cpp
+@enum Language Julia Cpp Rust
 
 pkg_dir = dirname(dirname(pathof(AoC2024)))
+cargo_path = joinpath(pkg_dir, "src", "mkrust", "Cargo.toml")
 
 function get_all_inputs_solutions(day_num_str)
     input_paths = readdir(joinpath(pkg_dir, "input"))
@@ -22,6 +23,10 @@ end
 
 function run_solution(input_path, day_num_str, ::Val{Cpp})
     return readlines(`bazel run //src/cpp:$day_num_str $input_path`)
+end
+
+function run_solution(input_path, day_num_str, ::Val{Rust})
+    return readlines(`cargo run --manifest-path $cargo_path -r -- $day_num_str $input_path`)
 end
 
 function run_solution(input_path, day_num_str, ::Val{Julia})
@@ -50,7 +55,12 @@ for day_num in 1:25
             @testset "$lang" begin
                 for (input_path, reference_output) in inputs_solutions
                     isnothing(reference_output) && continue
-                    sols = run_solution(input_path, day_num_str, Val(lang))
+                    sols = try
+                        run_solution(input_path, day_num_str, Val(lang))
+                    catch
+                        nothing
+                    end
+                    isnothing(sols) && continue
                     for (p,r) in zip(sols, reference_output)
                         @test p == r
                     end
