@@ -31,7 +31,7 @@ fn solve_part1(nums1: &Vec<i32>, nums2: &Vec<i32>) {
     let result = std::iter::zip(nums1, nums2)
         .map(|(x, y)| (x - y).abs())
         .sum::<i32>();
-    println!("part 1: {}", result);
+    println!("{}", result);
 }
 
 fn solve_part2(nums1: &Vec<i32>, nums2: &Vec<i32>) {
@@ -41,7 +41,7 @@ fn solve_part2(nums1: &Vec<i32>, nums2: &Vec<i32>) {
         .iter()
         .map(|(num_in_1, count_in_1)| (*num_in_1 as usize) * count_in_1 * counts2.get(num_in_1).unwrap_or_else(|| &0))
         .sum();
-    println!("part 2: {}", result);
+    println!("{}", result);
 }
 
 fn get_counts(nums: &Vec<i32>) -> HashMap<i32, usize> {
