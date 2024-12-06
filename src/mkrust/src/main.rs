@@ -1,9 +1,10 @@
 mod day1;
+mod day2;
 
 /// To run:
-/// $ [executable-name] day1 path/to/input.txt
+/// $ [executable-name] dayXX path/to/input.txt
 /// e.g.
-/// $ cargo run -- day1 ../../input/day01_mk.txt
+/// $ cargo run -- day01 ../../input/day01_mk.txt
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
@@ -11,8 +12,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let input_filepath = &args[2];
     match task.as_str() {
         "day01" => {
-            day1::solve(input_filepath)?;
-            Ok(())
+            day1::solve(input_filepath)
+        }
+        "day02" => {
+            day2::solve(input_filepath)
         }
         _ => {
             return Err(Box::new(std::io::Error::new(
