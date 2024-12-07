@@ -45,24 +45,26 @@ end
 
 readlines(`bazel build //...`)
 
-for day_num in 1:25
-    day_num_str = "day" * lpad(day_num, 2, '0')
-    inputs_solutions = get_all_inputs_solutions(day_num_str)
-    isempty(inputs_solutions) && continue
+@testset "AoC2024" begin
+    for day_num in 1:25
+        day_num_str = "day" * lpad(day_num, 2, '0')
+        inputs_solutions = get_all_inputs_solutions(day_num_str)
+        isempty(inputs_solutions) && continue
 
-    @testset verbose = true "$day_num_str" begin
-        for lang in instances(Language)
-            @testset "$lang" begin
-                for (input_path, reference_output) in inputs_solutions
-                    isnothing(reference_output) && continue
-                    sols = try
-                        run_solution(input_path, day_num_str, Val(lang))
-                    catch
-                        nothing
-                    end
-                    isnothing(sols) && continue
-                    for (p,r) in zip(sols, reference_output)
-                        @test p == r
+        @testset verbose = true "$day_num_str" begin
+            for lang in instances(Language)
+                @testset "$lang" begin
+                    for (input_path, reference_output) in inputs_solutions
+                        isnothing(reference_output) && continue
+                        sols = try
+                            run_solution(input_path, day_num_str, Val(lang))
+                        catch
+                            nothing
+                        end
+                        isnothing(sols) && continue
+                        for (p,r) in zip(sols, reference_output)
+                            @test p == r
+                        end
                     end
                 end
             end
