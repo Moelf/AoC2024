@@ -134,4 +134,48 @@ function day05(path)
     println(part1)
     println(part2)
 end
+
+const UP = CI(-1, 0)
+const DOWN = CI(1, 0)
+const LEFT = CI(0, -1)
+const RIGHT = CI(0, 1)
+
+function _islooping!(M, guard_pos, guard_facing)
+    turns = Dict(UP => RIGHT, RIGHT => DOWN, DOWN => LEFT, LEFT => UP)
+    max_step = prod(size(M))
+    i = 0
+    while i < max_step
+        next_pos = guard_pos + guard_facing
+        if !isassigned(M, next_pos)
+            return false
+        elseif M[next_pos] == '#'
+            #turn right
+            guard_facing = turns[guard_facing]
+            continue
+        end
+        guard_pos = next_pos
+        M[guard_pos] = 'X'
+        i += 1
+    end
+    return true
+end
+
+function day06(path)
+    M = stack(readlines(path); dims=1)
+    M_copy = copy(M)
+    guard_pos = findfirst(==('^'), M)
+    guard_facing = UP
+
+    _islooping!(M_copy, guard_pos, guard_facing)
+    path_locs = findall(==('X'), M_copy)
+    part1 = length(path_locs)
+    part2 = count(path_locs) do loc
+        loc == guard_pos && return false
+        M_copy .= M
+        M_copy[loc] = '#'
+        _islooping!(M_copy, guard_pos, guard_facing)
+    end
+    println(part1)
+    println(part2)
+end
 end
