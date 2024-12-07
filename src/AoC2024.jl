@@ -1,6 +1,7 @@
 module AoC2024
 
 using DelimitedFiles
+
 const CI = CartesianIndex
 
 function countmap(xs)
@@ -174,6 +175,38 @@ function day06(path)
         M_copy .= M
         M_copy[loc] = '#'
         _islooping!(M_copy, guard_pos, guard_facing)
+    end
+    println(part1)
+    println(part2)
+end
+
+function _eval(nums, op_seq)
+    r = parse(Int, first(nums))
+    for i in eachindex(op_seq)
+        next_op = op_seq[i]
+        if next_op == :+
+            r += parse(Int, nums[i+1])
+        elseif next_op == :*
+            r *= parse(Int, nums[i+1])
+        elseif next_op == :||
+            r = parse(Int, string(r) * nums[i+1])
+        end
+    end
+    return r
+end
+
+function _satisfy_eq(target, nums, ops)
+    op_seq = Iterators.product(fill(ops, length(nums) - 1)...)
+    return any(_eval(nums, op) == target for op in op_seq)
+end
+
+function day07(path)
+    part1 = part2 = 0
+    for line in readlines(path)
+        target_str, nums... = split(line, r":\s|\s")
+        target = parse(Int, target_str)
+        part1 += target * _satisfy_eq(target, nums, (:+, :*))
+        part2 += target * _satisfy_eq(target, nums, (:+, :*, :||))
     end
     println(part1)
     println(part2)
