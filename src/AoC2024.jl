@@ -180,16 +180,25 @@ function day06(path)
     println(part2)
 end
 
+function _concat(r, num)
+    nexp = 0
+    while num ÷ 10^nexp > 0
+        nexp += 1
+    end
+    return r * 10^nexp + num
+end
+
 function _eval(nums, op_seq)
-    r = parse(Int, first(nums))
+    r = first(nums)
     for i in eachindex(op_seq)
         next_op = op_seq[i]
+        next_num = nums[i+1]
         if next_op == :+
-            r += parse(Int, nums[i+1])
+            r += next_num
         elseif next_op == :*
-            r *= parse(Int, nums[i+1])
+            r *= next_num
         elseif next_op == :||
-            r = parse(Int, string(r) * nums[i+1])
+            r = _concat(r, next_num)
         end
     end
     return r
@@ -203,8 +212,7 @@ end
 function day07(path)
     part1 = part2 = 0
     for line in readlines(path)
-        target_str, nums... = split(line, r":\s|\s")
-        target = parse(Int, target_str)
+        target, nums... = parse.(Int, split(line, r":\s|\s"))
         part1 += target * _satisfy_eq(target, nums, (:+, :*))
         part2 += target * _satisfy_eq(target, nums, (:+, :*, :||))
     end
