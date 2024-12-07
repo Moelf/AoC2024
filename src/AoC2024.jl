@@ -219,4 +219,6 @@ function day07(path)
     println(part1)
     println(part2)
 end
+
+include("./precompile.jl")
 end

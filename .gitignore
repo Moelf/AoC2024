@@ -6,4 +6,4 @@ bazel-*
 MODULE.bazel.lock
 
 # Rust
-src/target
+src/mkrust/target
