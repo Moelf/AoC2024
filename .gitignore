@@ -4,3 +4,6 @@
 # CPP
 bazel-*
 MODULE.bazel.lock
+
+# Rust
+src/target
