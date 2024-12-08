@@ -56,9 +56,9 @@ function day03(path)
     println(part2)
 end
 
-allassigned(M, locs) = all(isassigned.(Ref(M), locs))
+allin(M, locs) = all(in(CartesianIndices(M)), locs)
 
-_isXMAS(M, locs)  = allassigned(M, locs) && M[locs] == collect("XMAS")
+_isXMAS(M, locs)  = allin(M, locs) && M[locs] == collect("XMAS")
 
 function _iscorssMAS(M, loc)
     diags = [
@@ -67,7 +67,7 @@ function _iscorssMAS(M, loc)
     ]
     n = count(diags) do line
         mask = loc .+ line
-        allassigned(M, mask) && sort(M[mask]) == ['A', 'M', 'S']
+        allin(M, mask) && sort(M[mask]) == ['A', 'M', 'S']
     end
     return n >= 2
 end
@@ -138,10 +138,11 @@ const Gturns = Dict(UP => RIGHT, RIGHT => DOWN, DOWN => LEFT, LEFT => UP)
 
 function _islooping!(M, guard_pos, guard_facing)
     max_step = prod(size(M))
+    Mbounds = CartesianIndices(M)
     i = 0
     while i < max_step
         next_pos = guard_pos + guard_facing
-        if !isassigned(M, next_pos)
+        if next_pos ∉ Mbounds
             return false
         elseif M[next_pos] == '#'
             #turn right
@@ -215,7 +216,8 @@ function day07(path)
 end
 
 function _prop!(M, nodes, loc, delta, k = 1)
-    while isassigned(M, loc)
+    Mbounds = CartesianIndices(M)
+    while loc in Mbounds
         loc += k*delta
         push!(nodes, loc)
     end
@@ -223,7 +225,7 @@ end
 
 function day08(path)
     M = stack(readlines(path); dims=1)
-    max_iter = size(M, 1)
+    Mbounds = CartesianIndices(M)
     all_freqs = unique(filter(!=('.'), M))
     p1nodes = Set{CI{2}}()
     p2nodes = Set{CI{2}}()
@@ -238,8 +240,8 @@ function day08(path)
             _prop!(M, p2nodes, ja, delta, -1)
         end
     end
-    part1 = count(x -> isassigned(M, x), p1nodes)
-    part2 = count(x -> isassigned(M, x), p2nodes)
+    part1 = count(in(Mbounds), p1nodes)
+    part2 = count(in(Mbounds), p2nodes)
     println(part1)
     println(part2)
 end
