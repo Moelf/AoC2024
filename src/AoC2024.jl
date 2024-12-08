@@ -214,5 +214,35 @@ function day07(path)
     println(part2)
 end
 
+function _prop!(M, nodes, loc, delta, k = 1)
+    while isassigned(M, loc)
+        loc += k*delta
+        push!(nodes, loc)
+    end
+end
+
+function day08(path)
+    M = stack(readlines(path); dims=1)
+    max_iter = size(M, 1)
+    all_freqs = unique(filter(!=('.'), M))
+    p1nodes = Set{CI{2}}()
+    p2nodes = Set{CI{2}}()
+    for f in all_freqs
+        antenas = findall(==(f), M)
+        for i in eachindex(antenas), j in i+1:lastindex(antenas)
+            ia, ja = antenas[i], antenas[j]
+            delta = ja - ia
+            push!(p1nodes, ia - delta)
+            push!(p1nodes, ja + delta)
+            _prop!(M, p2nodes, ia, delta, 1)
+            _prop!(M, p2nodes, ja, delta, -1)
+        end
+    end
+    part1 = count(x -> isassigned(M, x), p1nodes)
+    part2 = count(x -> isassigned(M, x), p2nodes)
+    println(part1)
+    println(part2)
+end
+
 include("./precompile.jl")
 end
