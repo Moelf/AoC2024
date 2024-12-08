@@ -69,6 +69,7 @@ int main(int argc, char** argv) {
             }
         }
     }
+    map[gsr][gsc] = '^';
     std::cout << count << std::endl;
 
     // p2
