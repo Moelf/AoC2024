@@ -45,7 +45,7 @@ end
 
 readlines(`bazel build //...`)
 
-@testset "AoC2024" begin
+@testset verbose=true "AoC2024" begin
     for day_num in 1:25
         day_num_str = "day" * lpad(day_num, 2, '0')
         inputs_solutions = get_all_inputs_solutions(day_num_str)
