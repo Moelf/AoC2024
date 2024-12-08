@@ -134,9 +134,9 @@ const UP = CI(-1, 0)
 const DOWN = CI(1, 0)
 const LEFT = CI(0, -1)
 const RIGHT = CI(0, 1)
+const Gturns = Dict(UP => RIGHT, RIGHT => DOWN, DOWN => LEFT, LEFT => UP)
 
 function _islooping!(M, guard_pos, guard_facing)
-    turns = Dict(UP => RIGHT, RIGHT => DOWN, DOWN => LEFT, LEFT => UP)
     max_step = prod(size(M))
     i = 0
     while i < max_step
@@ -145,7 +145,7 @@ function _islooping!(M, guard_pos, guard_facing)
             return false
         elseif M[next_pos] == '#'
             #turn right
-            guard_facing = turns[guard_facing]
+            guard_facing = Gturns[guard_facing]
             continue
         end
         guard_pos = next_pos
