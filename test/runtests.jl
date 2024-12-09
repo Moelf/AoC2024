@@ -22,7 +22,7 @@ function get_all_inputs_solutions(day_num_str)
 end
 
 function run_solution(input_path, day_num_str, ::Val{Cpp})
-    return readlines(`./bazel-bin/src/cpp:$day_num_str $input_path`)
+    return readlines(`bazel run --ui_event_filters=-info,-stdout,-stderr --noshow_progress --noshow_loading_progress //src/cpp:$day_num_str $input_path`)
 end
 
 function run_solution(input_path, day_num_str, ::Val{Rust})
