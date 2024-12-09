@@ -246,5 +246,52 @@ function day08(path)
     println(part2)
 end
 
+function _sortnodes!(nodes)
+    @label reset
+    for node_idx in reverse(eachindex(nodes))
+        node_id, node_size = nodes[node_idx]
+        node_id == -1 && continue
+        slot = findfirst(node -> node[1]<0 && node[2]>=node_size, nodes)
+        if isnothing(slot) || slot > node_idx
+            continue
+        end
+        slot_id, slot_size = nodes[slot]
+        new_slot_size = slot_size - node_size
+        if iszero(new_slot_size) # swap if fits exactly
+            nodes[slot], nodes[node_idx] = nodes[node_idx], nodes[slot]
+        else
+            nodes[slot] = slot_id => new_slot_size
+            nodes[node_idx] = -1 => node_size
+            insert!(nodes, slot, node_id => node_size)
+        end
+        @goto reset
+    end
+    nodes
+end
+
+function _sumnodes(nodes)
+    r = len = 0
+    for node in nodes
+        node_id, node_size = node
+        for _ in 1:node_size
+            r += len * node_id * (node_id > 0)
+            len += 1
+        end
+    end
+    r
+end
+
+function day09(path)
+    M = parse.(Int, collect(readchomp(path)))
+    # id => length
+    nodes = [(isodd(i) ? (i-1)÷2 : -1) => M[i] for i in eachindex(M)]
+    nodes_single = mapreduce(p -> fill(p[1]=>1, p[2]), vcat, nodes)
+
+    part1 = _sumnodes(_sortnodes!(nodes_single))
+    part2 = _sumnodes(_sortnodes!(nodes))
+    println(part1)
+    println(part2)
+end
+
 include("./precompile.jl")
 end
