@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
         map.push_back(row);
     }
 
-    int gsr, gsc;
+    int gsr{0}, gsc{0};
     for (int r_idx = 0; r_idx < parsed_file.size(); r_idx++) {
         for (int c_idx = 0; c_idx < parsed_file.front().size(); c_idx++) {
             if (parsed_file[r_idx][c_idx] == '^') {
