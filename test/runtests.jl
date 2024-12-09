@@ -22,7 +22,8 @@ function get_all_inputs_solutions(day_num_str)
 end
 
 function run_solution(input_path, day_num_str, ::Val{Cpp})
-    return readlines(`bazel run --ui_event_filters=-info,-stdout,-stderr --noshow_progress --noshow_loading_progress //src/cpp:$day_num_str $input_path`)
+    exec_path = joinpath(pkg_dir, "bazel-bin/src/cpp/$day_num_str")
+    return readlines(`$exec_path $input_path`)
 end
 
 function run_solution(input_path, day_num_str, ::Val{Rust})
@@ -58,8 +59,8 @@ run(`bazel build --noshow_progress --noshow_loading_progress //...`)
                         isnothing(reference_output) && continue
                         sols = try
                             run_solution(input_path, day_num_str, Val(lang))
-                        catch
-                            nothing
+                        catch e
+                            println(e)
                         end
                         isnothing(sols) && continue
                         for (p,r) in zip(sols, reference_output)
