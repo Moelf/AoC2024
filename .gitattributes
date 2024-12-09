@@ -1,1 +1,2 @@
 src/cpp/third_parties/** linguist-detectable=false
+test/** linguist-detectable=false
