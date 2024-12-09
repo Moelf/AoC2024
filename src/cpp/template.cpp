@@ -1,4 +1,7 @@
 #include "io_utils.hpp"
+#include <vector>
+
+using namespace std;
 
 int main(int argc, char** argv) {
     std::string filename(argv[1]);
