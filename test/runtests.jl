@@ -43,7 +43,7 @@ function run_solution(input_path, day_num_str, ::Val{Julia})
     end
 end
 
-readlines(`bazel build --noshow_progress --noshow_loading_progress //...`)
+run(`bazel build --noshow_progress --noshow_loading_progress //...`)
 
 @testset verbose=true "AoC2024" begin
     for day_num in 1:25
