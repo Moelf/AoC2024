@@ -246,13 +246,15 @@ function day08(path)
     println(part2)
 end
 
-function _sortnodes!(nodes)
+function _sortnodes!(nodes; contig = false)
+    slot = 1
     @label reset
     for node_idx in reverse(eachindex(nodes))
         node_id, node_size = nodes[node_idx]
         node_id == -1 && continue
-        slot = findfirst(node -> node[1]<0 && node[2]>=node_size, nodes)
-        if isnothing(slot) || slot > node_idx
+        slot = findnext(node -> node[1]<0 && node[2]>=node_size, nodes, !contig ? 1 : slot)
+        if slot > node_idx
+            contig && break
             continue
         end
         slot_id, slot_size = nodes[slot]
@@ -264,7 +266,9 @@ function _sortnodes!(nodes)
             nodes[node_idx] = -1 => node_size
             insert!(nodes, slot, node_id => node_size)
         end
-        @goto reset
+        if !contig
+            @goto reset
+        end
     end
     nodes
 end
@@ -287,7 +291,7 @@ function day09(path)
     nodes = [(isodd(i) ? (i-1)÷2 : -1) => M[i] for i in eachindex(M)]
     nodes_single = mapreduce(p -> fill(p[1]=>1, p[2]), vcat, nodes)
 
-    part1 = _sumnodes(_sortnodes!(nodes_single))
+    part1 = _sumnodes(_sortnodes!(nodes_single; contig = true))
     part2 = _sumnodes(_sortnodes!(nodes))
     println(part1)
     println(part2)
