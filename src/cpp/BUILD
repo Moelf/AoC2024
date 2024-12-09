@@ -56,3 +56,25 @@ cc_binary(
         "-Wno-sign-compare"
     ],
 )
+
+cc_binary(
+    name = "day07",
+    srcs = ["07.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils"
+    ],
+    copts = [
+        "-Wno-sign-compare"
+    ],
+)
+
+cc_binary(
+    name = "day08",
+    srcs = ["08.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils"
+    ],
+    copts = [
+        "-Wno-sign-compare"
+    ],
+)
