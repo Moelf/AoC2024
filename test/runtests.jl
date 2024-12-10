@@ -1,7 +1,7 @@
 using AoC2024
 using Test
 
-@enum Language Julia Cpp Rust
+@enum Language Cpp Julia Rust
 
 pkg_dir = dirname(dirname(pathof(AoC2024)))
 cargo_path = joinpath(pkg_dir, "src", "mkrust", "Cargo.toml")
@@ -32,17 +32,8 @@ function run_solution(input_path, day_num_str, ::Val{Rust})
 end
 
 function run_solution(input_path, day_num_str, ::Val{Julia})
-    if isdefined(AoC2024, Symbol(day_num_str))
-        original_stdout = stdout
-        rd, wr = redirect_stdout()
-        func = getproperty(AoC2024, Symbol(day_num_str))
-        func(input_path)
-        close(wr)
-        redirect_stdout(original_stdout)
-        return readlines(rd)
-    else
-        return ["", ""]
-    end
+    func = getproperty(AoC2024, Symbol(day_num_str))
+    string.(func(input_path))
 end
 
 run(`bazel build --noshow_progress --noshow_loading_progress //...`)
