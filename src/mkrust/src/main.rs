@@ -1,6 +1,7 @@
 mod day1;
 mod day2;
 mod day3;
+mod day4;
 
 /// To run:
 /// $ [executable-name] dayXX path/to/input.txt
@@ -15,6 +16,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "day01" => day1::solve(input_filepath),
         "day02" => day2::solve(input_filepath),
         "day03" => day3::solve(input_filepath),
+        "day04" => day4::solve(input_filepath),
         _ => {
             return Err(Box::new(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
