@@ -27,7 +27,7 @@ function run_solution(input_path, day_num_str, ::Val{Cpp})
 end
 
 function run_solution(input_path, day_num_str, ::Val{Rust})
-    exec_path = joinpath(pkg_dir, `src/mkrust/target/release/mkrust`)
+    exec_path = joinpath(pkg_dir, "src/mkrust/target/release/mkrust")
     return readlines(`$exec_path $day_num_str $input_path`)
 end
 
