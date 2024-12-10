@@ -10,8 +10,7 @@ function day01(path)
     part1 = sum(abs, sort(col1) .- sort(col2))
     countmap = Dict(x => count(==(x), col2) for x in unique(col2))
     part2 = sum(x * get(countmap, x, 0) for x in col1)
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 function _issafe(row)
@@ -32,8 +31,7 @@ function day02(path)
     lines = [parse.(Int, l) for l in str_lines]
     part1 = count(_issafe, lines)
     part2 = count(_damp, lines)
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 function day03(path)
@@ -52,8 +50,7 @@ function day03(path)
             part2 += num * enabled
         end
     end
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 allin(M, locs) = all(in(CartesianIndices(M)), locs)
@@ -86,8 +83,7 @@ function day04(path)
     part2 = count(A_locs) do loc
         _iscorssMAS(M, loc)
     end
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 function _reorder!(updates, rules)
@@ -126,8 +122,7 @@ function day05(path)
             part2 += newmid
         end
     end
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 const UP = CI(-1, 0)
@@ -171,8 +166,7 @@ function day06(path)
         M_copy[loc] = '#'
         _islooping!(M_copy, guard_pos, guard_facing)
     end
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 function _concat(r, num)
@@ -211,8 +205,7 @@ function day07(path)
         part1 += target * _satisfy_eq(target, nums, (:+, :*))
         part2 += target * _satisfy_eq(target, nums, (:+, :*, :||))
     end
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 function _prop!(M, nodes, loc, delta, k = 1)
@@ -242,8 +235,7 @@ function day08(path)
     end
     part1 = count(in(Mbounds), p1nodes)
     part2 = count(in(Mbounds), p2nodes)
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 function _sortnodes!(nodes; contig = false)
@@ -293,8 +285,7 @@ function day09(path)
 
     part1 = _sumnodes(_sortnodes!(nodes_single; contig = true))
     part2 = _sumnodes(_sortnodes!(nodes))
-    println(part1)
-    println(part2)
+    part1, part2
 end
 
 include("./precompile.jl")
