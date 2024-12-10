@@ -1,2 +1,2 @@
-src/cpp/third_parties/** linguist-detectable=false
-test/** linguist-detectable=false
+src/cpp/third_parties/** -linguist-detectable
+test/* -linguist-detectable
