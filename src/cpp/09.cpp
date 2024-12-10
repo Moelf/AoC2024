@@ -11,25 +11,6 @@ struct Interval {
     bool skipped {false};
 };
 
-/**
-
-    bool sample = false;
-
-    if (sample) {
-        for (const auto & iter : disk_space) {
-            for (int idx = 0; idx < iter.size; idx++) {
-                if (iter.empty) {
-                    std::cout << ".";
-                } else {
-                    std::cout << iter.id;
-                }
-            }
-            std::cout << "|";
-        }
-        std::cout << std::endl;
-    }
- */
-
 void printList(const list<Interval>& list) {
     for (const auto & iter : list) {
         for (int idx = 0; idx < iter.size; idx++) {
