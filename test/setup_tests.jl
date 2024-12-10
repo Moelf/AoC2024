@@ -1,0 +1,29 @@
+@enum Languages Cpp Julia Rust
+
+const pkg_dir = dirname(@__DIR__)
+const cargo_path = joinpath(pkg_dir, "src", "mkrust", "Cargo.toml")
+
+const day_num_strs = "day" .* lpad.(1:25, 2, '0')
+
+function get_all_inputs(day_num_str)
+    input_paths = readdir(joinpath(pkg_dir, "input"))
+    return filter(startswith(day_num_str), input_paths)
+end
+
+function run_solution(input_path, day_num_str, ::Val{Cpp})
+    exec_path = joinpath(pkg_dir, "bazel-bin/src/cpp/$day_num_str")
+    return readlines(`$exec_path $input_path`)
+end
+
+function run_solution(input_path, day_num_str, ::Val{Rust})
+    exec_path = joinpath(pkg_dir, "src/mkrust/target/release/mkrust")
+    return readlines(`$exec_path $day_num_str $input_path`)
+end
+
+function run_solution(input_path, day_num_str, ::Val{Julia})
+    func = getproperty(AoC2024, Symbol(day_num_str))
+    string.(func(input_path))
+end
+
+run(`bazel build --noshow_progress --noshow_loading_progress //...`)
+run(`cargo build --manifest-path $cargo_path --release`)

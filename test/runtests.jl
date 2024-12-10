@@ -1,14 +1,9 @@
 using AoC2024
 using Test
 
-@enum Language Cpp Julia Rust
-
-pkg_dir = dirname(dirname(pathof(AoC2024)))
-cargo_path = joinpath(pkg_dir, "src", "mkrust", "Cargo.toml")
-
+include("./setup_tests.jl")
 function get_all_inputs_solutions(day_num_str)
-    input_paths = readdir(joinpath(pkg_dir, "input"))
-    paths = filter(startswith(day_num_str), input_paths)
+    paths = get_all_inputs(day_num_str)
     pairs = map(paths) do p
         input = joinpath(pkg_dir, "input", p)
         solution = joinpath(pkg_dir, "solution", p)
@@ -21,32 +16,13 @@ function get_all_inputs_solutions(day_num_str)
     return pairs
 end
 
-function run_solution(input_path, day_num_str, ::Val{Cpp})
-    exec_path = joinpath(pkg_dir, "bazel-bin/src/cpp/$day_num_str")
-    return readlines(`$exec_path $input_path`)
-end
-
-function run_solution(input_path, day_num_str, ::Val{Rust})
-    exec_path = joinpath(pkg_dir, "src/mkrust/target/release/mkrust")
-    return readlines(`$exec_path $day_num_str $input_path`)
-end
-
-function run_solution(input_path, day_num_str, ::Val{Julia})
-    func = getproperty(AoC2024, Symbol(day_num_str))
-    string.(func(input_path))
-end
-
-run(`bazel build --noshow_progress --noshow_loading_progress //...`)
-run(`cargo build --manifest-path $cargo_path --release`)
-
 @testset verbose=true "AoC2024" begin
-    for day_num in 1:25
-        day_num_str = "day" * lpad(day_num, 2, '0')
+    for day_num_str in day_num_strs
         inputs_solutions = get_all_inputs_solutions(day_num_str)
         isempty(inputs_solutions) && continue
 
         @testset verbose = true "$day_num_str" begin
-            for lang in instances(Language)
+            for lang in instances(Languages)
                 @testset "$lang" begin
                     for (input_path, reference_output) in inputs_solutions
                         isnothing(reference_output) && continue
