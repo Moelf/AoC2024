@@ -55,8 +55,8 @@ end
 
 allin(M, locs) = all(in(CartesianIndices(M)), locs)
 
-const XSAM = ['X', 'S', 'A', 'M']
-_isXMAS(M, locs) = @views allin(M, locs) && M[locs] == XSAM
+const XMAS = ['X', 'M', 'A', 'S']
+_isXMAS(M, locs) = @views allin(M, locs) && M[locs] == XMAS
 
 const SAM = ['S', 'A', 'M']
 const MAS = ['M', 'A', 'S']
