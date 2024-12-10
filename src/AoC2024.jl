@@ -14,8 +14,8 @@ function day01(path)
 end
 
 function _issafe(row)
-    issorted(row) || return false
-    issorted(row, rev=true) || return false
+    sorted = issorted(row) || issorted(row, rev=true)
+    sorted || return false
     _min, _max = extrema(abs, diff(row))
     return _min > 0 && _max < 4
 end
