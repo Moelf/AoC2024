@@ -55,16 +55,16 @@ end
 
 allin(M, locs) = all(in(CartesianIndices(M)), locs)
 
-_isXMAS(M, locs)  = allin(M, locs) && M[locs] == collect("XMAS")
+const XMAS = ['X', 'M', 'A', 'S']
+_isXMAS(M, locs) = @views allin(M, locs) && M[locs] == XMAS
 
-function _iscorssMAS(M, loc)
-    diags = [
-        [CI(-1, -1), CI(0,0),  CI(1, 1)],
-        [CI(1, -1), CI(0,0),  CI(-1, 1)]
-    ]
+const SAM = ['S', 'A', 'M']
+const MAS = ['M', 'A', 'S']
+
+function _iscorssMAS(M, loc, diags, mask)
     n = count(diags) do line
-        mask = loc .+ line
-        allin(M, mask) && sort(M[mask]) == ['A', 'M', 'S']
+        @. mask = loc + line
+        @views allin(M, mask) && (M[mask] == MAS || M[mask] == SAM)
     end
     return n >= 2
 end
@@ -75,13 +75,20 @@ function day04(path)
     part1 = 0
     X_locs = findall(==('X'), M)
     directions = Tuple(CI(i,j) for i in -1:1, j in -1:1)
+    cross = fill(CI(0,0), 4)
     for loc in X_locs, dir in directions
-        part1 += _isXMAS(M, loc .+ dir .* (0:3))
+        @. cross = loc + dir * (0:3)
+        part1 += _isXMAS(M, cross)
     end
 
     A_locs = findall(==('A'), M)
+    diags = [
+        [CI(-1, -1), CI(0,0),  CI(1, 1)],
+        [CI(1, -1), CI(0,0),  CI(-1, 1)]
+    ]
+    mask = fill(CI(0,0), 3)
     part2 = count(A_locs) do loc
-        _iscorssMAS(M, loc)
+        _iscorssMAS(M, loc, diags, mask)
     end
     part1, part2
 end
