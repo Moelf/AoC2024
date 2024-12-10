@@ -8,16 +8,18 @@
 using namespace std;
 
 void parseDay1Input(const std::vector<std::string>& lines, vector<int>& left, vector<int>& right) {
+    left.reserve(lines.size());
+    right.reserve(lines.size());
     for (const auto & l : lines) {
-        const auto nums = io_utils::splitString<int>(l, std::string("   "));
-        left.push_back(nums.front());
-        right.push_back(nums.back());
+        size_t first_space = l.find(' ');
+        left.push_back(stoi(l.substr(0, first_space)));
+        size_t last_space = l.find_first_not_of(' ', first_space);
+        right.push_back(stoi(l.substr(last_space)));
     }
     return;
 }
 
 int main(int argc, char** argv) {
-    
     std::string filename(argv[1]);
     const auto parsed_file = io_utils::parseInputFile(std::filesystem::path(filename));
 
