@@ -27,7 +27,8 @@ function run_solution(input_path, day_num_str, ::Val{Cpp})
 end
 
 function run_solution(input_path, day_num_str, ::Val{Rust})
-    return readlines(`cargo run --manifest-path $cargo_path -r -- $day_num_str $input_path`)
+    exec_path = joinpath(pkg_dir, `src/mkrust/target/release/mkrust`)
+    return readlines(`$exec_path $day_num_str $input_path`)
 end
 
 function run_solution(input_path, day_num_str, ::Val{Julia})
@@ -45,6 +46,7 @@ function run_solution(input_path, day_num_str, ::Val{Julia})
 end
 
 run(`bazel build --noshow_progress --noshow_loading_progress //...`)
+run(`cargo build --manifest-path $cargo_path --release`)
 
 @testset verbose=true "AoC2024" begin
     for day_num in 1:25
