@@ -14,16 +14,16 @@ function day01(path)
 end
 
 function _issafe(row)
-    sorted = issorted(row) || issorted(row, rev=true)
+    issorted(row) || return false
+    issorted(row, rev=true) || return false
     _min, _max = extrema(abs, diff(row))
-    return sorted && _min > 0 && _max < 4
+    return _min > 0 && _max < 4
 end
 
 function _damp(row)
-    bools = map(eachindex(row)) do i
+    any(eachindex(row)) do i
         _issafe(@view row[[begin:i-1; i+1:end]])
     end
-    any(bools)
 end
 
 function day02(path)
