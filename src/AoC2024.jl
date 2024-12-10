@@ -288,5 +288,34 @@ function day09(path)
     part1, part2
 end
 
+function _findtrail(M, pos)
+    npeak = CI{2}[]
+    seen = [pos]
+    bound = CartesianIndices(M)
+    while !isempty(seen)
+        pos = pop!(seen)
+        pos_height = M[pos]
+        if pos_height == 9
+            push!(npeak, pos)
+        end
+        for d in (UP, DOWN, LEFT, RIGHT)
+            next_pos = pos + d
+            next_pos ∉ bound && continue
+            M[next_pos] != pos_height + 1 && continue
+            push!(seen, next_pos)
+        end
+    end
+    npeak
+end
+
+function day10(path)
+    M = parse.(Int, stack(readlines(path); dims=1))
+    trail_heads = findall(iszero, M)
+    npeaks = _findtrail.(Ref(M), trail_heads)
+    part1 = sum(length∘unique, npeaks)
+    part2 = sum(length, npeaks)
+    part1, part2
+end
+
 include("./precompile.jl")
 end
