@@ -38,6 +38,6 @@ jobs:
           key: bazel
       - uses: julia-actions/cache@v2
       - uses: julia-actions/julia-buildpkg@v1
-      - names: Run benchmarks
+      - name: Run benchmarks
         run: |
           julia --project benchmark.jl
