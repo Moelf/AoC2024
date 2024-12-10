@@ -79,7 +79,7 @@ int main(int argc, char** argv) {
             }
         }
     }
-    std::cout << count << std::endl;
+    std::cout << count << "\n";
 
     // p2
     int p2_count{0};
