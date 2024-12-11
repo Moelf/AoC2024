@@ -15,23 +15,17 @@ int main(int argc, char** argv) {
     auto parsed_file = io_utils::parseInputFile(std::filesystem::path(filename));
 
     vector<vector<char>> map{};
-    for (const auto & l : parsed_file) {
-        vector<char> row{};
-        for (const auto & c : l) {
-            row.push_back(c);
-        }
-        map.push_back(row);
-    }
-
     int gsr{0}, gsc{0};
     for (int r_idx = 0; r_idx < parsed_file.size(); r_idx++) {
+        vector<char> row{};
         for (int c_idx = 0; c_idx < parsed_file.front().size(); c_idx++) {
             if (parsed_file[r_idx][c_idx] == '^') {
                 gsr = r_idx;
                 gsc = c_idx;
-                break;
             }
+            row.push_back(parsed_file[r_idx][c_idx]);
         }
+        map.push_back(row);
     }
 
     int max_r = parsed_file.size();
@@ -61,11 +55,15 @@ int main(int argc, char** argv) {
     }
 
     int count = 0;
-    for (auto& r : map) {
-        for (auto& c : r) {
-            if (c == 'X') {
+
+    vector<int> xr{};
+    vector<int> xc{};
+    for (int r_idx = 0; r_idx < map.size(); r_idx++) {
+        for (int c_idx = 0; c_idx < map.front().size(); c_idx++) {
+            if (map[r_idx][c_idx] == 'X') {
                 count++;
-                // c = '.';
+                xr.push_back(r_idx);
+                xc.push_back(c_idx);
             }
         }
     }
@@ -73,21 +71,9 @@ int main(int argc, char** argv) {
     std::cout << count << "\n";
 
     // p2
-    vector<int> xr{};
-    vector<int> xc{};
-    for (int r_idx = 0; r_idx < map.size(); r_idx++) {
-        for (int c_idx = 0; c_idx < map.front().size(); c_idx++) {
-            if (map[r_idx][c_idx] == 'X') {
-                xr.push_back(r_idx);
-                xc.push_back(c_idx);
-            }
-        }
-    }
-
     size_t map_size = map.front().size() * map.size();
 
     auto soln_map = map;
-
     for (int idx = 0; idx < xr.size(); idx++) {
         int r = xr.at(idx);
         int c = xc.at(idx);
@@ -95,7 +81,7 @@ int main(int argc, char** argv) {
             continue;
         }
 
-        vector<vector<char>> new_map = soln_map;
+        vector<vector<char>> new_map = map;
         new_map[r][c] = '#';
         
         int sim_r = gsr;
