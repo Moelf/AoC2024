@@ -176,13 +176,17 @@ function day06(path)
     part1, part2
 end
 
-function _concat(r, num)
-    nexp = 0
-    while num ÷ 10^nexp > 0
-        nexp += 1
+function _ndigits(num)
+    ndigits = 1
+    while true
+        num ÷= 10
+        iszero(num) && break
+        ndigits += 1
     end
-    return r * 10^nexp + num
+    return ndigits
 end
+
+_concat(r, num) = r * 10^_ndigits(num) + num
 
 function _eval(nums, op_seq)
     r = first(nums)
@@ -321,6 +325,35 @@ function day10(path)
     npeaks = _findtrail.(Ref(M), trail_heads)
     part1 = sum(length∘unique, npeaks)
     part2 = sum(length, npeaks)
+    part1, part2
+end
+
+function stone_count(stone_num, nblinks, cache)
+    get!(cache, (stone_num, nblinks)) do
+        iszero(nblinks) && return 1
+        if iszero(stone_num)
+            return stone_count(1, nblinks - 1, cache)
+        end
+        nd = _ndigits(stone_num)
+        if isodd(nd)
+            return stone_count(stone_num * 2024, nblinks - 1, cache)
+        else
+            left, right = divrem(stone_num, 10^(nd ÷ 2))
+            return stone_count(left, nblinks - 1, cache) + stone_count(right, nblinks - 1, cache)
+        end
+    end
+end
+
+function day11(path)
+    stones = parse.(Int, split(readchomp(path)))
+    STONE_CACHE = Dict((1, 0) => 1)
+
+    part1 = sum(stones) do stone_num
+        stone_count(stone_num, 25, STONE_CACHE)
+    end
+    part2 = sum(stones) do stone_num
+        stone_count(stone_num, 75, STONE_CACHE)
+    end
     part1, part2
 end
 
