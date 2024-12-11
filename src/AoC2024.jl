@@ -135,7 +135,7 @@ const UP = CI(-1, 0)
 const DOWN = CI(1, 0)
 const LEFT = CI(0, -1)
 const RIGHT = CI(0, 1)
-const Gturns = Dict(UP => RIGHT, RIGHT => DOWN, DOWN => LEFT, LEFT => UP)
+Gturns(d) = d == UP ? RIGHT : d == RIGHT ? DOWN : d == DOWN ? LEFT : UP
 
 function _islooping!(M, guard_pos, guard_facing)
     max_step = prod(size(M))
@@ -147,7 +147,7 @@ function _islooping!(M, guard_pos, guard_facing)
             return false
         elseif M[next_pos] == '#'
             #turn right
-            guard_facing = Gturns[guard_facing]
+            guard_facing = Gturns(guard_facing)
             continue
         end
         guard_pos = next_pos
@@ -159,18 +159,18 @@ end
 
 function day06(path)
     M = stack(readlines(path); dims=1)
-    M_copy = copy(M)
     guard_pos = findfirst(==('^'), M)
     guard_facing = UP
 
-    _islooping!(M_copy, guard_pos, guard_facing)
-    path_locs = findall(==('X'), M_copy)
+    _islooping!(M, guard_pos, guard_facing)
+    path_locs = findall(==('X'), M)
     part1 = length(path_locs)
     part2 = count(path_locs) do loc
         loc == guard_pos && return false
-        M_copy .= M
-        M_copy[loc] = '#'
-        _islooping!(M_copy, guard_pos, guard_facing)
+        M[loc] = '#'
+        r = _islooping!(M, guard_pos, guard_facing)
+        M[loc] = '.'
+        r
     end
     part1, part2
 end
