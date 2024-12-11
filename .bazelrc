@@ -1,5 +1,8 @@
-build --cxxopt=-std=c++17
+build --cxxopt=-std=c++2a
 build --cxxopt=-O2
+build --cxxopt=-march=native
+build --cxxopt=-fopenmp
+build --linkopt=-fopenmp
 common:silent --noshow_progress
 common:silent --ui_event_filters=,+error,+fail
 common:silent --show_result=0

@@ -1,11 +1,7 @@
 #pragma once
 
-#include <fstream>
 #include <filesystem>
 #include <vector>
-#include <regex>
-#include <type_traits>
-#include <iostream>
 
 namespace io_utils {
 
@@ -19,6 +15,8 @@ T stringToNumber(const std::string & arg);
 
 template<typename T = std::string>
 std::vector<T> splitString(const std::string & line, const std::string && delim);
+
+std::vector<int> splitStringIntoNumbers(const std::string& line, char delim);
 
 } // io_utils
 

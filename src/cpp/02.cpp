@@ -1,5 +1,6 @@
 #include "io_utils.hpp"
 #include <vector>
+#include <cassert>
 #include <unordered_set>
 
 using namespace std;
@@ -7,7 +8,7 @@ using namespace std;
 vector<vector<int>> parseDay2(const vector<string>& lines) {
     vector<vector<int>> parsed;
     for (const auto & l : lines) {
-        parsed.push_back(io_utils::splitString<int>(l, string(" ")));
+        parsed.emplace_back(io_utils::splitStringIntoNumbers(l, ' '));
     }
     return parsed;
 }
@@ -46,21 +47,22 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::cout << safe_count << std::endl;
+    std::cout << safe_count << "\n";
 
-    unordered_set<int> salvageable{};
+    int salvageable{0};
     for (const auto r_idx : invalid_row_idx) {
+        const auto & row = matrix[r_idx];
         for (size_t item_idx = 0; item_idx < matrix[r_idx].size(); item_idx++) {
-            auto & row = matrix[r_idx];
             vector<int> row_first_half(row.begin(), row.begin() + item_idx);
             std::copy(row.begin() + item_idx + 1, row.end(), std::back_inserter(row_first_half));
             bool validity = isRowValid(row_first_half);
             if (validity) {
-                salvageable.insert(r_idx);
+                salvageable++;
+                break;
             }
         }
     }
-    std::cout << safe_count + salvageable.size() << std::endl;
+    std::cout << safe_count + salvageable << std::endl;
 
     return 0;
 }
