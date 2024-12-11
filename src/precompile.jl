@@ -12,3 +12,7 @@ using PrecompileTools: @setup_workload, @compile_workload
     end
 end
 
+function main(args) 
+    d = args
+    getproperty(AoC2024, Symbol(d))("./input/$(d)_jerry.txt")
+end
