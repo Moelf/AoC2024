@@ -4,7 +4,7 @@ include(joinpath(@__DIR__, "test/setup_tests.jl"))
 
 suite = BenchmarkGroup()
 
-day_range = 1:5
+day_range = 1:6
 for day_num_str in day_num_strs[day_range]
     suite[day_num_str] = BenchmarkGroup([day_num_str])
 end
@@ -15,7 +15,7 @@ for lname in instances(Languages), day_num_str in day_num_strs[day_range]
     suite[day_num_str][string(lname)] = @benchmarkable run_solution($input_path, $day_num_str, Val($lname))
 end
 
-results = run(suite, verbose = false, samples = 1000, evals=1, seconds = 2)
+results = run(suite, verbose = false, samples = 1000, evals=1, seconds = 3)
 
 for day_num_str in day_num_strs[day_range]
     display(results[day_num_str])
