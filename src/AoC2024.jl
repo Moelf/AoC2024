@@ -137,7 +137,7 @@ const LEFT = CI(0, -1)
 const RIGHT = CI(0, 1)
 Gturns(d) = d == UP ? RIGHT : d == RIGHT ? DOWN : d == DOWN ? LEFT : UP
 
-function _islooping!(M, guard_pos, guard_facing)
+function _islooping!(M, guard_pos, guard_facing, tracing=true)
     max_step = prod(size(M))
     Mbounds = CartesianIndices(M)
     i = 0
@@ -151,7 +151,9 @@ function _islooping!(M, guard_pos, guard_facing)
             continue
         end
         guard_pos = next_pos
-        M[guard_pos] = 'X'
+        if tracing 
+            M[guard_pos] = 'X'
+        end
         i += 1
     end
     return true
@@ -168,7 +170,7 @@ function day06(path)
     part2 = count(path_locs) do loc
         loc == guard_pos && return false
         M[loc] = '#'
-        r = _islooping!(M, guard_pos, guard_facing)
+        r = _islooping!(M, guard_pos, guard_facing, false)
         M[loc] = '.'
         r
     end
