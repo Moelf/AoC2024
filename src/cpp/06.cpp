@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
         }
     }
     map[gsr][gsc] = '^';
-    std::cout << count << std::endl;
+    std::cout << count << "\n";
 
     // p2
     vector<int> xr{};

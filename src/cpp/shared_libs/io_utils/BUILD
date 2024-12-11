@@ -2,7 +2,8 @@ cc_library (
     name = "io_utils",
     hdrs = [
         "include/io_utils.hpp",
-        "include/io_utils.inl"
+        "include/io_utils.inl",
+        "include/benchmark.hpp",
     ],
     srcs = [
         "src/io_utils.cpp",

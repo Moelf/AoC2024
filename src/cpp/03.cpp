@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
         }
 
     }
-    std::cout << value << std::endl;
+    std::cout << value << "\n";
 
     size_t p2 = 0;
     std::regex p2_pattern("mul\\((\\d{1,3}),(\\d{1,3})\\)|do\\(\\)|don't\\(\\)");

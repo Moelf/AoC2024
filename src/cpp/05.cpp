@@ -32,7 +32,7 @@ int main(int argc, char** argv) {
 
     unordered_map<int, unordered_set<int>> page_to_requirements{};
     for (const auto & l : rules) {
-        auto values = io_utils::splitString<int>(l, string("\\|"));
+        auto values = io_utils::splitStringIntoNumbers(l, '|');
         page_to_requirements[values.back()].insert(values.front());
     }
 
@@ -40,7 +40,7 @@ int main(int argc, char** argv) {
     vector<int> incorrect_row{};
     for (int idx = 0; idx < updates.size(); idx++) {
         const auto & update = updates.at(idx);
-        auto pages = io_utils::splitString<int>(update, ",");
+        auto pages = io_utils::splitStringIntoNumbers(update, ',');
         bool violated = false;
         
         for (int curr = 0; curr < pages.size(); curr++) {
@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
     int p2_value{0};
     for (auto idx : incorrect_row) {
         const auto& update = updates.at(idx);
-        auto pages = io_utils::splitString<int>(update, ",");
+        auto pages = io_utils::splitStringIntoNumbers(update, ',');
         sort(pages.begin(), pages.end(), [&page_to_requirements](const auto v1, const auto v2) {
             const auto & set = page_to_requirements[v1];
             // v1 is indeed v2, then v2 need to be not in v1's requirements
