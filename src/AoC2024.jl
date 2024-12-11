@@ -94,14 +94,14 @@ function day04(path)
 end
 
 struct Rule_isless{V}
-    rules::V
+    firsts::V
+    lasts::V
 end
 
 function (r::Rule_isless)(x, y)
-    for (X, Y) in r.rules
-        if y == X && x == Y
-            return false
-        end
+    idxs = findall(==(x), r.lasts)
+    for idx in idxs
+        r.firsts[idx] == y && return false
     end
     return true
 end
@@ -113,17 +113,19 @@ function day05(path)
         )
 
     rules = split.(rules_str, '|')
-    updates = split.(updates_str, ',')
-    rulebook = Rule_isless(rules)
+    firsts = parse.(Int, first.(rules))
+    lasts = parse.(Int, last.(rules))
+    updates = [parse.(Int, x) for x in split.(updates_str, ',')]
+    rulebook = Rule_isless(firsts, lasts)
 
     part1 = part2 = 0
     for u in updates
         isordered = issorted(u, lt=rulebook)
         if isordered
-            part1 += parse(Int, u[end÷2+1])
+            part1 += u[end÷2+1]
         else
             sort!(u, lt=rulebook)
-            part2 += parse(Int, u[end÷2+1])
+            part2 += u[end÷2+1]
         end
     end
     part1, part2
