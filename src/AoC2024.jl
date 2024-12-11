@@ -93,21 +93,17 @@ function day04(path)
     part1, part2
 end
 
-function _reorder!(updates, rules)
-    isordered = true
-    @label retry
-    for (i, u) in enumerate(updates)
-        related_rules = rules[last.(rules) .== u]
-        for j in i+1:lastindex(updates), r in related_rules
-            if updates[j] == first(r)
-                # swap them
-                isordered = false
-                updates[j], updates[i] = updates[i], updates[j]
-                @goto retry
-            end
+struct Rule_isless{V}
+    rules::V
+end
+
+function (r::Rule_isless)(x, y)
+    for (X, Y) in r.rules
+        if y == X && x == Y
+            return false
         end
     end
-    return isordered
+    return true
 end
 
 function day05(path)
@@ -118,15 +114,16 @@ function day05(path)
 
     rules = split.(rules_str, '|')
     updates = split.(updates_str, ',')
+    rulebook = Rule_isless(rules)
+
     part1 = part2 = 0
     for u in updates
-        mid = parse(Int, u[end÷2+1])
-        isordered = _reorder!(u, rules)
-        newmid = parse(Int, u[end÷2+1])
+        isordered = issorted(u, lt=rulebook)
         if isordered
-            part1 += mid
+            part1 += parse(Int, u[end÷2+1])
         else
-            part2 += newmid
+            sort!(u, lt=rulebook)
+            part2 += parse(Int, u[end÷2+1])
         end
     end
     part1, part2
