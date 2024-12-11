@@ -65,7 +65,7 @@ int main(int argc, char** argv) {
         for (auto& c : r) {
             if (c == 'X') {
                 count++;
-                c = '.';
+                // c = '.';
             }
         }
     }
@@ -88,43 +88,43 @@ int main(int argc, char** argv) {
 
     auto soln_map = map;
 
-    for (int r = 0; r < map.size(); r++) {
-        for (int c = 0; c < map.front().size(); c++) {
-            if (map[r][c] == '^' || map[r][c] == '#') {
-                continue;
-            }
+    for (int idx = 0; idx < xr.size(); idx++) {
+        int r = xr.at(idx);
+        int c = xc.at(idx);
+        if (map[r][c] == '^' || map[r][c] == '#') {
+            continue;
+        }
 
-            vector<vector<char>> new_map = map;
-            new_map[r][c] = '#';
-            
-            int sim_r = gsr;
-            int sim_c = gsc;
+        vector<vector<char>> new_map = soln_map;
+        new_map[r][c] = '#';
+        
+        int sim_r = gsr;
+        int sim_c = gsc;
 
-            int count = 0;
-            curr_dir = 0;
-            while (true) {
-                count++;
-                int temp_gr = sim_r + dir[curr_dir].front();
-                int temp_gc = sim_c + dir[curr_dir].back();
+        int count = 0;
+        curr_dir = 0;
+        while (true) {
+            count++;
+            int temp_gr = sim_r + dir[curr_dir].front();
+            int temp_gc = sim_c + dir[curr_dir].back();
 
-                if (!out_of_bound(temp_gr, temp_gc)) {
-                    break;
-                } else if (new_map[temp_gr][temp_gc] == '#') {
-                    curr_dir++;
-                    curr_dir %= dir.size();
-                } else {
-                    sim_r = temp_gr;
-                    sim_c = temp_gc;
-                }
-
-                if (count > map_size * 2) {
-                    break;
-                }
+            if (!out_of_bound(temp_gr, temp_gc)) {
+                break;
+            } else if (new_map[temp_gr][temp_gc] == '#') {
+                curr_dir++;
+                curr_dir %= dir.size();
+            } else {
+                sim_r = temp_gr;
+                sim_c = temp_gc;
             }
 
             if (count > map_size) {
-                soln_map[r][c] = 'O';
+                break;
             }
+        }
+
+        if (count > map_size) {
+            soln_map[r][c] = 'O';
         }
     }
 
