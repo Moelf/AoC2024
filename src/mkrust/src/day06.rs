@@ -88,19 +88,19 @@ fn part2(
 }
 
 fn is_loop((mut r, mut c): (usize, usize), map: &Vec<Vec<char>>) -> bool {
-    let mut positions = HashSet::<(usize, usize, Dir)>::new();
-    positions.insert((r, c, Dir::Up));
+    let max_steps = map.len() * map[0].len() * 2;
     let mut dir = Dir::Up;
+    let mut count_step = 0;
     loop {
+        count_step += 1;
+        if count_step > max_steps {
+            return true;
+        }
         match move_it(dir, (r, c), map) {
             Some((nd, (nr, nc))) => {
-                if positions.contains(&(nr, nc, nd)) {
-                    return true;
-                }
                 dir = nd;
                 r = nr;
                 c = nc;
-                positions.insert((r, c, dir));
             }
             None => return false,
         }
