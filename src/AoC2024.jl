@@ -358,5 +358,5 @@ function day11(path)
     part1, part2
 end
 
-include("./precompile.jl")
+# include("./precompile.jl")
 end
