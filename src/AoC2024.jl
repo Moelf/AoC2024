@@ -193,19 +193,18 @@ function _satisfy_eq_recur(target, nums, has_concat = false)
 
     d, r = divrem(target, num_tail)
     nd = _ndigits(num_tail)
-    satisfy_plus = _satisfy_eq_recur(target - num_tail, num_heads, has_concat)
     if has_concat
         concat_div, contac_rem = divrem(target, 10^nd)
         if contac_rem == num_tail # +, *, || all possible
-            return satisfy_plus || _satisfy_eq_recur(concat_div, num_heads, has_concat) || (iszero(r) && _satisfy_eq_recur(d, num_heads, has_concat))
+            return _satisfy_eq_recur(concat_div, num_heads, has_concat) || _satisfy_eq_recur(target - num_tail, num_heads, has_concat) || (iszero(r) && _satisfy_eq_recur(d, num_heads, has_concat))
         end
     end
 
     if iszero(r) # +, * both possible
-        return satisfy_plus || _satisfy_eq_recur(d, num_heads, has_concat)
+        return _satisfy_eq_recur(d, num_heads, has_concat) || _satisfy_eq_recur(target - num_tail, num_heads, has_concat)
     end
 
-    return satisfy_plus # + only
+    return _satisfy_eq_recur(target - num_tail, num_heads, has_concat) # + only
 end
 
 function day07(path)
