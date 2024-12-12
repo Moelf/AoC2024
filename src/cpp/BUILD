@@ -28,10 +28,7 @@ cc_binary(
     srcs = ["04.cpp"],
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
-    ],
-    copts = [
-        "-Wno-sign-compare"
-    ],
+    ]
 )
 
 
@@ -41,9 +38,6 @@ cc_binary(
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
     ],
-    copts = [
-        "-Wno-sign-compare"
-    ],
 )
 
 cc_binary(
@@ -51,9 +45,6 @@ cc_binary(
     srcs = ["06.cpp"],
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
-    ],
-    copts = [
-        "-Wno-sign-compare"
     ],
 )
 
@@ -63,9 +54,6 @@ cc_binary(
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
     ],
-    copts = [
-        "-Wno-sign-compare",
-    ],
 )
 
 cc_binary(
@@ -73,9 +61,6 @@ cc_binary(
     srcs = ["08.cpp"],
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
-    ],
-    copts = [
-        "-Wno-sign-compare"
     ],
 )
 
@@ -85,9 +70,6 @@ cc_binary(
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
     ],
-    copts = [
-        "-Wno-sign-compare"
-    ],
 )
 
 cc_binary(
@@ -96,9 +78,6 @@ cc_binary(
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
     ],
-    copts = [
-        "-Wno-sign-compare"
-    ],
 )
 
 cc_binary(
@@ -106,8 +85,5 @@ cc_binary(
     srcs = ["11.cpp"],
     deps = [
         "//src/cpp/shared_libs/io_utils:io_utils"
-    ],
-    copts = [
-        "-Wno-sign-compare"
     ],
 )

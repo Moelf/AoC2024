@@ -24,7 +24,8 @@ bool part_1(const long & target, const vector<int>& operands, const long& curren
         return current_sum == target;
     }
 
-    vector<long> possible_values{
+    vector<long> possible_values; possible_values.reserve(3);
+    possible_values = {
         current_sum + operands[curr_index],
         current_sum * operands[curr_index]
     };
@@ -51,13 +52,15 @@ int main(int argc, char** argv) {
     const auto parsed_file = io_utils::parseInputFile(std::filesystem::path(filename));
 
     long p1_viable{0};
-    for (const auto & l : parsed_file) {
+    vector<vector<int>> inputs(parsed_file.size());
+    for (int idx = 0; idx < parsed_file.size(); idx++) {
+        const auto & l = parsed_file[idx];
         auto parsed = io_utils::splitString(l, string(": "));
         long target = std::stol(parsed.front());
-        const auto& operands = io_utils::splitStringIntoNumbers(parsed.back(), ' ');
-        long first_num {operands.front()};
+        inputs[idx] = io_utils::splitStringIntoNumbers(parsed.back(), ' ');
+        long first_num {inputs[idx].front()};
 
-        bool result = part_1(target, operands, first_num, 1);
+        bool result = part_1(target, inputs[idx], first_num, 1);
 
         if (result) {
             p1_viable += target;
@@ -67,13 +70,13 @@ int main(int argc, char** argv) {
     std::cout << p1_viable << std::endl;
 
     long p2_viable{0};
-    for (const auto & l : parsed_file) {
+    for (int idx = 0; idx < parsed_file.size(); idx++) {
+        const auto & l = parsed_file[idx];
         auto parsed = io_utils::splitString(l, string(": "));
         long target = std::stol(parsed.front());
-        const auto& operands = io_utils::splitStringIntoNumbers(parsed.back(), ' ');
-        long first_num {operands.front()};
+        long first_num {inputs[idx].front()};
 
-        bool result = part_1(target, operands, first_num, 1, true);
+        bool result = part_1(target, inputs[idx], first_num, 1, true);
 
         if (result) {
             p2_viable += target;
