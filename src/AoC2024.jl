@@ -187,35 +187,32 @@ function _ndigits(num)
     return ndigits
 end
 
-_concat(r, num) = r * 10^_ndigits(num) + num
+function _satisfy_eq_recur(target, nums, has_concat = false)
+    num_heads, num_tail = @views nums[begin:end-1], nums[end]
+    isempty(num_heads) && return num_tail == target #base case
 
-function _eval(nums, op_seq)
-    r = first(nums)
-    for i in eachindex(op_seq)
-        next_op = op_seq[i]
-        next_num = nums[i+1]
-        if next_op == :+
-            r += next_num
-        elseif next_op == :*
-            r *= next_num
-        elseif next_op == :||
-            r = _concat(r, next_num)
+    d, r = divrem(target, num_tail)
+    nd = _ndigits(num_tail)
+    if has_concat
+        concat_div, contac_rem = divrem(target, 10^nd)
+        if contac_rem == num_tail # +, *, || all possible
+            return _satisfy_eq_recur(concat_div, num_heads, has_concat) || _satisfy_eq_recur(target - num_tail, num_heads, has_concat) || (iszero(r) && _satisfy_eq_recur(d, num_heads, has_concat))
         end
     end
-    return r
-end
 
-function _satisfy_eq(target, nums, ops)
-    op_seq = Iterators.product(fill(ops, length(nums) - 1)...)
-    return any(_eval(nums, op) == target for op in op_seq)
+    if iszero(r) # +, * both possible
+        return _satisfy_eq_recur(d, num_heads, has_concat) || _satisfy_eq_recur(target - num_tail, num_heads, has_concat)
+    end
+
+    return _satisfy_eq_recur(target - num_tail, num_heads, has_concat) # + only
 end
 
 function day07(path)
     part1 = part2 = 0
     for line in readlines(path)
         target, nums... = parse.(Int, split(line, r":\s|\s"))
-        part1 += target * _satisfy_eq(target, nums, (:+, :*))
-        part2 += target * _satisfy_eq(target, nums, (:+, :*, :||))
+        part1 += target * _satisfy_eq_recur(target, nums)
+        part2 += target * _satisfy_eq_recur(target, nums, true)
     end
     part1, part2
 end
