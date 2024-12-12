@@ -64,7 +64,7 @@ cc_binary(
         "//src/cpp/shared_libs/io_utils:io_utils"
     ],
     copts = [
-        "-Wno-sign-compare"
+        "-Wno-sign-compare",
     ],
 )
 

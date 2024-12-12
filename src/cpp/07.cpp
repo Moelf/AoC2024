@@ -15,8 +15,7 @@ int getNumDigits(long num){
     return v;
 }
 
-bool part_1(const long & target, const vector<long>& operands, const long& current_sum, int curr_index, bool p2 = false) {
-
+bool part_1(const long & target, const vector<int>& operands, const long& current_sum, int curr_index, bool p2 = false) {
     if (current_sum > target) {
         return false;
     }
@@ -24,7 +23,6 @@ bool part_1(const long & target, const vector<long>& operands, const long& curre
     if (curr_index == operands.size()) {
         return current_sum == target;
     }
-
 
     vector<long> possible_values{
         current_sum + operands[curr_index],
@@ -56,7 +54,7 @@ int main(int argc, char** argv) {
     for (const auto & l : parsed_file) {
         auto parsed = io_utils::splitString(l, string(": "));
         long target = std::stol(parsed.front());
-        vector<long> operands = io_utils::splitString<long>(parsed.back(), string(" "));
+        const auto& operands = io_utils::splitStringIntoNumbers(parsed.back(), ' ');
         long first_num {operands.front()};
 
         bool result = part_1(target, operands, first_num, 1);
@@ -72,7 +70,7 @@ int main(int argc, char** argv) {
     for (const auto & l : parsed_file) {
         auto parsed = io_utils::splitString(l, string(": "));
         long target = std::stol(parsed.front());
-        vector<long> operands = io_utils::splitString<long>(parsed.back(), string(" "));
+        const auto& operands = io_utils::splitStringIntoNumbers(parsed.back(), ' ');
         long first_num {operands.front()};
 
         bool result = part_1(target, operands, first_num, 1, true);
