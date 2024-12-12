@@ -220,8 +220,8 @@ end
 function _prop!(M, nodes, loc, delta, k = 1)
     Mbounds = CartesianIndices(M)
     while loc in Mbounds
-        loc += k*delta
         push!(nodes, loc)
+        loc += k*delta
     end
 end
 
@@ -235,15 +235,21 @@ function day08(path)
         antenas = findall(==(f), M)
         for i in eachindex(antenas), j in i+1:lastindex(antenas)
             ia, ja = antenas[i], antenas[j]
+            n1 = 2ia - ja
+            n2 = 2ja - ia
+            if n1 in Mbounds
+                push!(p1nodes, n1)
+            end
+            if n2 in Mbounds
+                push!(p1nodes, n2)
+            end
             delta = ja - ia
-            push!(p1nodes, ia - delta)
-            push!(p1nodes, ja + delta)
             _prop!(M, p2nodes, ia, delta, 1)
             _prop!(M, p2nodes, ja, delta, -1)
         end
     end
-    part1 = count(in(Mbounds), p1nodes)
-    part2 = count(in(Mbounds), p2nodes)
+    part1 = length(p1nodes)
+    part2 = length(p2nodes)
     part1, part2
 end
 
