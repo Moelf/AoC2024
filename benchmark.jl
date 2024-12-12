@@ -4,7 +4,7 @@ include(joinpath(@__DIR__, "test/setup_tests.jl"))
 
 suite = BenchmarkGroup()
 
-day_range = 1:6
+day_range = 1:7
 for day_num_str in day_num_strs[day_range]
     suite[day_num_str] = BenchmarkGroup([day_num_str])
 end
