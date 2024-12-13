@@ -361,5 +361,59 @@ function day11(path)
     part1, part2
 end
 
+function _find_region(locs)
+    end_idx = 1
+    nfences = 4
+    nsides = 4
+    region = [popfirst!(locs)]
+    while end_idx <= lastindex(locs)
+        next_loc = locs[end_idx]
+        left_adj = (next_loc + LEFT) ∈ region
+        right_adj = (next_loc + RIGHT) ∈ region
+        down_adj = (next_loc + DOWN) ∈ region
+        up_adj = (next_loc + UP) ∈ region
+        n_adj = left_adj + right_adj + down_adj + up_adj
+
+        lt_adj = (next_loc + LEFT + UP) ∈ region
+        rt_adj = (next_loc + RIGHT + UP) ∈ region
+        ld_adj = (next_loc + LEFT + DOWN) ∈ region
+        rd_adj = (next_loc + RIGHT + DOWN) ∈ region
+        n_cor = lt_adj + rt_adj + ld_adj + rd_adj
+
+        n_surround = n_adj + n_cor
+        if up_adj || left_adj || right_adj || down_adj
+            push!(region, next_loc)
+            deleteat!(locs, end_idx)
+            nfences += 2
+            nfences -= (n_adj-1)*2
+
+            nsides += n_cor * 2
+            nsides -= (n_adj-1) * 4
+            if n_surround > 3
+                nsides -= (n_surround - 2)
+            end
+            end_idx = 1
+        else
+            end_idx += 1
+        end
+    end
+    return length(region), nfences, nsides
+end
+
+function day12(path)
+    M = stack(readlines(path); dims=1)
+    part1 = part2 = 0
+    for ch in unique(M)
+        locs = findall(==(ch), M)
+        while !isempty(locs)
+            r = _find_region(locs)
+            @show ch, r
+            part1 += r[1] * r[2]
+            part2 += r[1] * r[3]
+        end
+    end
+    part1, part2
+end
+
 # include("./precompile.jl")
 end
