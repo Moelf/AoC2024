@@ -361,5 +361,31 @@ function day11(path)
     part1, part2
 end
 
+function _min_token(AX, AY, BX, BY, PX, PY)
+    eq1_mul = AY / AX
+    LHS = BX * eq1_mul - BY
+    RHS = PX * eq1_mul - PY
+    nbf = RHS / LHS
+    naf = (PX - BX * nbf) / AX
+    na, nb = round(Int, naf), round(Int, nbf)
+    if na * AX + nb * BX == PX && na * AY + nb * BY == PY
+        return 3na + nb
+    else
+        0
+    end
+end
+
+function day13(path)
+    m_str = readchomp(path)
+    nums = [parse(Int,x.match) for x in eachmatch(r"\d+", m_str)]
+    part1 = part2 = 0
+    p2_offset = 10000000000000
+    for machine in Iterators.partition(nums, 6)
+        AX, AY, BX, BY, PX, PY = machine
+        part1 += _min_token(AX, AY, BX, BY, PX, PY)
+        part2 += _min_token(AX, AY, BX, BY, PX+p2_offset, PY+p2_offset)
+    end
+    part1, part2
+end
 # include("./precompile.jl")
 end
