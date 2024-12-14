@@ -1,2 +1,3 @@
 src/cpp/third_parties/** -linguist-detectable
 test/* -linguist-detectable
+benchmark.jl -linguist-detectable
