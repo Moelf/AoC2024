@@ -1,8 +1,18 @@
 module AoC2024
 
+export @aoc
+
 using DelimitedFiles
 
 const CI = CartesianIndex
+
+macro aoc(day_num_str)
+    d = string(day_num_str)
+    day_path = "./input/$(d)_jerry.txt"
+    quote
+        $day_num_str($day_path)
+    end
+end
 
 function day01(path)
     M = readdlm(path, Int)
