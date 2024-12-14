@@ -379,6 +379,77 @@ function day11(path)
     part1, part2
 end
 
+function _find_region(locs)
+    end_idx = 1
+    nfences = 4
+    region = [popfirst!(locs)]
+    while end_idx <= lastindex(locs)
+        next_loc = locs[end_idx]
+        left_adj = (next_loc + LEFT) ∈ region
+        right_adj = (next_loc + RIGHT) ∈ region
+        down_adj = (next_loc + DOWN) ∈ region
+        up_adj = (next_loc + UP) ∈ region
+        n_adj = left_adj + right_adj + down_adj + up_adj
+
+        if up_adj || left_adj || right_adj || down_adj
+            push!(region, next_loc)
+            deleteat!(locs, end_idx)
+            nfences += 2
+            nfences -= (n_adj-1)*2
+
+            end_idx = 1
+        else
+            end_idx += 1
+        end
+    end
+    return region, nfences
+end
+
+function _ncorners(region)
+    nsides = 0
+    for loc in region
+        Δ = 0
+        left_adj = (loc + LEFT) ∈ region
+        right_adj = (loc + RIGHT) ∈ region
+        down_adj = (loc + DOWN) ∈ region
+        up_adj = (loc + UP) ∈ region
+
+        lt = (loc + UP + LEFT) ∈ region
+        rt = (loc + UP + RIGHT) ∈ region
+        ld = (loc + DOWN + LEFT) ∈ region
+        rd = (loc + DOWN + RIGHT) ∈ region
+
+        Δ += !lt && (up_adj == left_adj)
+        Δ += !rt && (up_adj == right_adj)
+        Δ += !ld && (down_adj == left_adj)
+        Δ += !rd && (down_adj == right_adj)
+
+        Δ += lt && (!up_adj && !left_adj)
+        Δ += rt && (!up_adj && !right_adj)
+        Δ += ld && (!down_adj && !left_adj)
+        Δ += rd && (!down_adj && !right_adj)
+        
+        nsides += Δ
+    end
+    nsides
+end
+
+function day12(path)
+    M = stack(readlines(path); dims=1)
+    part1 = part2 = 0
+    for ch in unique(M)
+        locs = findall(==(ch), M)
+        while !isempty(locs)
+            region, nfences = _find_region(locs)
+            area = length(region)
+            part1 += area * nfences
+            nsides = _ncorners(region)
+            part2 += area * nsides
+        end
+    end
+    part1, part2
+end
+
 function _min_token(AX, AY, BX, BY, PX, PY)
     eq1_mul = AY / AX
     LHS = BX * eq1_mul - BY
@@ -405,5 +476,6 @@ function day13(path)
     end
     part1, part2
 end
+
 # include("./precompile.jl")
 end
