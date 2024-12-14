@@ -254,27 +254,45 @@ function day08(path)
 end
 
 function _sortnodes!(nodes; contig = false)
-    slot = 1
-    @label reset
-    for node_idx in reverse(eachindex(nodes))
-        node_id, node_size = nodes[node_idx]
-        node_id == -1 && continue
-        slot = findnext(node -> node[1]<0 && node[2]>=node_size, nodes, !contig ? 1 : slot)
-        if slot > node_idx
-            contig && break
+    slot_cur = firstindex(nodes)
+    file_cur = lastindex(nodes)
+    while file_cur > 0
+        file_id, file_size = nodes[file_cur]
+        if file_id == -1
+            file_cur -= 1
             continue
         end
-        slot_id, slot_size = nodes[slot]
-        new_slot_size = slot_size - node_size
+
+        slot_id, slot_size = nodes[slot_cur]
+        if slot_id != -1
+            slot_cur += 1
+            continue
+        end
+
+        if slot_cur > file_cur
+            file_cur -= 1
+            if !contig
+                slot_cur = 1
+            end
+            continue
+        end
+
+        new_slot_size = slot_size - file_size
+
+        if new_slot_size < 0
+            slot_cur += 1
+            continue
+        end
+
         if iszero(new_slot_size) # swap if fits exactly
-            nodes[slot], nodes[node_idx] = nodes[node_idx], nodes[slot]
+            nodes[slot_cur], nodes[file_cur] = nodes[file_cur], nodes[slot_cur]
         else
-            nodes[slot] = slot_id => new_slot_size
-            nodes[node_idx] = -1 => node_size
-            insert!(nodes, slot, node_id => node_size)
+            nodes[slot_cur] = slot_id => new_slot_size
+            nodes[file_cur] = -1 => file_size
+            insert!(nodes, slot_cur, file_id => file_size)
         end
         if !contig
-            @goto reset
+            slot_cur = 2
         end
     end
     nodes
@@ -428,6 +446,33 @@ function day12(path)
             nsides = _ncorners(region)
             part2 += area * nsides
         end
+    end
+    part1, part2
+end
+
+function _min_token(AX, AY, BX, BY, PX, PY)
+    eq1_mul = AY / AX
+    LHS = BX * eq1_mul - BY
+    RHS = PX * eq1_mul - PY
+    nbf = RHS / LHS
+    naf = (PX - BX * nbf) / AX
+    na, nb = round(Int, naf), round(Int, nbf)
+    if na * AX + nb * BX == PX && na * AY + nb * BY == PY
+        return 3na + nb
+    else
+        0
+    end
+end
+
+function day13(path)
+    m_str = readchomp(path)
+    nums = [parse(Int,x.match) for x in eachmatch(r"\d+", m_str)]
+    part1 = part2 = 0
+    p2_offset = 10000000000000
+    for machine in Iterators.partition(nums, 6)
+        AX, AY, BX, BY, PX, PY = machine
+        part1 += _min_token(AX, AY, BX, BY, PX, PY)
+        part2 += _min_token(AX, AY, BX, BY, PX+p2_offset, PY+p2_offset)
     end
     part1, part2
 end
