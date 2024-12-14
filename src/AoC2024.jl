@@ -364,7 +364,6 @@ end
 function _find_region(locs)
     end_idx = 1
     nfences = 4
-    nsides = 4
     region = [popfirst!(locs)]
     while end_idx <= lastindex(locs)
         next_loc = locs[end_idx]
@@ -374,30 +373,47 @@ function _find_region(locs)
         up_adj = (next_loc + UP) ∈ region
         n_adj = left_adj + right_adj + down_adj + up_adj
 
-        lt_adj = (next_loc + LEFT + UP) ∈ region
-        rt_adj = (next_loc + RIGHT + UP) ∈ region
-        ld_adj = (next_loc + LEFT + DOWN) ∈ region
-        rd_adj = (next_loc + RIGHT + DOWN) ∈ region
-        n_cor = lt_adj + rt_adj + ld_adj + rd_adj
-
-        n_surround = n_adj + n_cor
         if up_adj || left_adj || right_adj || down_adj
             push!(region, next_loc)
             deleteat!(locs, end_idx)
             nfences += 2
             nfences -= (n_adj-1)*2
 
-            nsides += n_cor * 2
-            nsides -= (n_adj-1) * 4
-            if n_surround > 3
-                nsides -= (n_surround - 2)
-            end
             end_idx = 1
         else
             end_idx += 1
         end
     end
-    return length(region), nfences, nsides
+    return region, nfences
+end
+
+function _ncorners(region)
+    nsides = 0
+    for loc in region
+        Δ = 0
+        left_adj = (loc + LEFT) ∈ region
+        right_adj = (loc + RIGHT) ∈ region
+        down_adj = (loc + DOWN) ∈ region
+        up_adj = (loc + UP) ∈ region
+
+        lt = (loc + UP + LEFT) ∈ region
+        rt = (loc + UP + RIGHT) ∈ region
+        ld = (loc + DOWN + LEFT) ∈ region
+        rd = (loc + DOWN + RIGHT) ∈ region
+
+        Δ += !lt && (up_adj == left_adj)
+        Δ += !rt && (up_adj == right_adj)
+        Δ += !ld && (down_adj == left_adj)
+        Δ += !rd && (down_adj == right_adj)
+
+        Δ += lt && (!up_adj && !left_adj)
+        Δ += rt && (!up_adj && !right_adj)
+        Δ += ld && (!down_adj && !left_adj)
+        Δ += rd && (!down_adj && !right_adj)
+        
+        nsides += Δ
+    end
+    nsides
 end
 
 function day12(path)
@@ -406,10 +422,11 @@ function day12(path)
     for ch in unique(M)
         locs = findall(==(ch), M)
         while !isempty(locs)
-            r = _find_region(locs)
-            @show ch, r
-            part1 += r[1] * r[2]
-            part2 += r[1] * r[3]
+            region, nfences = _find_region(locs)
+            area = length(region)
+            part1 += area * nfences
+            nsides = _ncorners(region)
+            part2 += area * nsides
         end
     end
     part1, part2
