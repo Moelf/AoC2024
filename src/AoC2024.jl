@@ -487,5 +487,46 @@ function day13(path)
     part1, part2
 end
 
+function _robot_loc(bot, t, width=101, height=103)
+    x, y, vx, vy = bot
+    final_x = rem(x + vx*t, width)
+    final_x += final_x < 0 ? width : 0
+    final_y = rem(y + vy*t, height)
+    final_y += final_y < 0 ? height : 0
+    return final_x, final_y
+end
+
+function _safety_factor(bots, t, width=101, height=103)
+    quad1 = quad2 = quad3 = quad4 = 0
+    for bot in bots
+        final_x, final_y = _robot_loc(bot, t, width, height)
+        L = final_x < width ÷ 2
+        R = final_x > width ÷ 2
+        U = final_y > height ÷ 2
+        D = final_y < height ÷ 2
+        quad1 += L && U
+        quad2 += R && U
+        quad3 += R && D
+        quad4 += L && D
+    end
+    return quad1, quad2, quad3, quad4
+end
+
+function _variance(xs)
+    n = length(xs)
+    mean = sum(xs) / n
+    return sum((x - mean)^2 for x in xs) / n
+end
+
+function day14(path)
+    width, height = 101, 103;
+    bots = map(eachline(path)) do l_str
+        Tuple(parse(Int, x.match) for x in eachmatch(r"-?\d+", l_str))
+    end
+    part1 = prod(_safety_factor(bots, 100))
+    part2 = findmax(t -> _variance(_safety_factor(bots, t)), 1:width * height)[2]
+    part1, part2
+end
+
 # include("./precompile.jl")
 end
