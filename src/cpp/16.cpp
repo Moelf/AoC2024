@@ -4,7 +4,7 @@
 #include <queue>
 #include <unordered_set>
 
-#include <eigen3/Eigen/Dense>
+#include <Eigen/Dense>
 
 using namespace std;
 
@@ -14,6 +14,17 @@ struct State {
 
     bool operator==(const State& other) const {
         return other.coord == coord && other.dir == dir;
+    }
+};
+
+struct CoordHash {
+    std::size_t operator()(const Eigen::Vector2i& p) const {
+        std::size_t h1 = std::hash<int>{}(p.x());
+        std::size_t h2 = std::hash<int>{}(p.y());
+
+        // Combine hashes
+        h1 ^= h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2);
+        return h1;
     }
 };
 

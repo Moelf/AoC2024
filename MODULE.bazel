@@ -1,3 +1,8 @@
+module(
+    name = "aoc2024_cpp", 
+    version = "1.0",
+)
+
 # Hedron's Compile Commands Extractor for Bazel
 # https://github.com/hedronvision/bazel-compile-commands-extractor
 bazel_dep(name = "hedron_compile_commands", dev_dependency = True)
