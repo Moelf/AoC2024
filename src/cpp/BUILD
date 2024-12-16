@@ -87,3 +87,38 @@ cc_binary(
         "//src/cpp/shared_libs/io_utils:io_utils"
     ],
 )
+
+cc_binary(
+    name = "day12",
+    srcs = ["12.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils"
+    ],
+)
+
+cc_binary(
+    name = "day13",
+    srcs = ["13.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils",
+        "@eigen//:eigen"
+    ],
+)
+
+cc_binary(
+    name = "day14",
+    srcs = ["14.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils",
+        "@eigen//:eigen"
+    ],
+)
+
+cc_binary(
+    name = "day16",
+    srcs = ["16.cpp"],
+    deps = [
+        "//src/cpp/shared_libs/io_utils:io_utils",
+        "@eigen//:eigen"
+    ],
+)
