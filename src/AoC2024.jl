@@ -84,8 +84,8 @@ function day04(path)
 
     part1 = 0
     X_locs = findall(==('X'), M)
-    directions = Tuple(CI(i,j) for i in -1:1, j in -1:1)
-    cross = fill(CI(0,0), 4)
+    directions = Tuple(CI(i, j) for i in -1:1, j in -1:1)
+    cross = fill(CI(0, 0), 4)
     for loc in X_locs, dir in directions
         @. cross = loc + dir * (0:3)
         part1 += _isXMAS(M, cross)
@@ -93,10 +93,10 @@ function day04(path)
 
     A_locs = findall(==('A'), M)
     diags = [
-        [CI(-1, -1), CI(0,0),  CI(1, 1)],
-        [CI(1, -1), CI(0,0),  CI(-1, 1)]
+        [CI(-1, -1), CI(0, 0), CI(1, 1)],
+        [CI(1, -1), CI(0, 0), CI(-1, 1)]
     ]
-    mask = fill(CI(0,0), 3)
+    mask = fill(CI(0, 0), 3)
     part2 = count(A_locs) do loc
         _iscorssMAS(M, loc, diags, mask)
     end
@@ -120,7 +120,7 @@ function day05(path)
     rules_str, updates_str = split.(
         split(read(path, String), "\n\n"),
         '\n'; keepempty=false
-        )
+    )
 
     rules = split.(rules_str, '|')
     firsts = parse.(Int, first.(rules))
@@ -161,7 +161,7 @@ function _islooping!(M, guard_pos, guard_facing, tracing=true)
             continue
         end
         guard_pos = next_pos
-        if tracing 
+        if tracing
             M[guard_pos] = 'X'
         end
         i += 1
@@ -197,7 +197,7 @@ function _ndigits(num)
     return ndigits
 end
 
-function _satisfy_eq_recur(target, nums, has_concat = false)
+function _satisfy_eq_recur(target, nums, has_concat=false)
     num_heads, num_tail = @views nums[begin:end-1], nums[end]
     isempty(num_heads) && return num_tail == target #base case
 
@@ -227,11 +227,11 @@ function day07(path)
     part1, part2
 end
 
-function _prop!(M, nodes, loc, delta, k = 1)
+function _prop!(M, nodes, loc, delta, k=1)
     Mbounds = CartesianIndices(M)
     while loc in Mbounds
         push!(nodes, loc)
-        loc += k*delta
+        loc += k * delta
     end
 end
 
@@ -263,7 +263,7 @@ function day08(path)
     part1, part2
 end
 
-function _sortnodes!(nodes; contig = false)
+function _sortnodes!(nodes; contig=false)
     slot_cur = firstindex(nodes)
     file_cur = lastindex(nodes)
     while file_cur > 0
@@ -323,10 +323,10 @@ end
 function day09(path)
     M = parse.(Int, collect(readchomp(path)))
     # id => length
-    nodes = [(isodd(i) ? (i-1)÷2 : -1) => M[i] for i in eachindex(M)]
-    nodes_single = mapreduce(p -> fill(p[1]=>1, p[2]), vcat, nodes)
+    nodes = [(isodd(i) ? (i - 1) ÷ 2 : -1) => M[i] for i in eachindex(M)]
+    nodes_single = mapreduce(p -> fill(p[1] => 1, p[2]), vcat, nodes)
 
-    part1 = _sumnodes(_sortnodes!(nodes_single; contig = true))
+    part1 = _sumnodes(_sortnodes!(nodes_single; contig=true))
     part2 = _sumnodes(_sortnodes!(nodes))
     part1, part2
 end
@@ -355,7 +355,7 @@ function day10(path)
     M = parse.(Int, stack(readlines(path); dims=1))
     trail_heads = findall(iszero, M)
     npeaks = _findtrail.(Ref(M), trail_heads)
-    part1 = sum(length∘unique, npeaks)
+    part1 = sum(length ∘ unique, npeaks)
     part2 = sum(length, npeaks)
     part1, part2
 end
@@ -405,7 +405,7 @@ function _find_region(locs)
             push!(region, next_loc)
             deleteat!(locs, end_idx)
             nfences += 2
-            nfences -= (n_adj-1)*2
+            nfences -= (n_adj - 1) * 2
 
             end_idx = 1
         else
@@ -438,7 +438,7 @@ function _ncorners(region)
         Δ += rt && (!up_adj && !right_adj)
         Δ += ld && (!down_adj && !left_adj)
         Δ += rd && (!down_adj && !right_adj)
-        
+
         nsides += Δ
     end
     nsides
@@ -476,22 +476,22 @@ end
 
 function day13(path)
     m_str = readchomp(path)
-    nums = [parse(Int,x.match) for x in eachmatch(r"\d+", m_str)]
+    nums = [parse(Int, x.match) for x in eachmatch(r"\d+", m_str)]
     part1 = part2 = 0
     p2_offset = 10000000000000
     for machine in Iterators.partition(nums, 6)
         AX, AY, BX, BY, PX, PY = machine
         part1 += _min_token(AX, AY, BX, BY, PX, PY)
-        part2 += _min_token(AX, AY, BX, BY, PX+p2_offset, PY+p2_offset)
+        part2 += _min_token(AX, AY, BX, BY, PX + p2_offset, PY + p2_offset)
     end
     part1, part2
 end
 
 function _robot_loc(bot, t, width=101, height=103)
     x, y, vx, vy = bot
-    final_x = rem(x + vx*t, width)
+    final_x = rem(x + vx * t, width)
     final_x += final_x < 0 ? width : 0
-    final_y = rem(y + vy*t, height)
+    final_y = rem(y + vy * t, height)
     final_y += final_y < 0 ? height : 0
     return final_x, final_y
 end
@@ -519,16 +519,16 @@ function _variance(xs)
 end
 
 function day14(path)
-    width, height = 101, 103;
+    width, height = 101, 103
     bots = map(eachline(path)) do l_str
         Tuple(parse(Int, x.match) for x in eachmatch(r"-?\d+", l_str))
     end
     part1 = prod(_safety_factor(bots, 100))
-    part2 = findmax(t -> _variance(_safety_factor(bots, t)), 1:width * height)[2]
+    part2 = findmax(t -> _variance(_safety_factor(bots, t)), 1:width*height)[2]
     part1, part2
 end
 
-_group_movable(M, group, dir) = all(loc -> M[loc + dir] != '#', group)
+_group_movable(M, group, dir) = all(loc -> M[loc+dir] != '#', group)
 
 function _other_half(M, loc)
     if M[loc] == '['
@@ -540,7 +540,7 @@ end
 
 function _move_boxes!(M, loc, dir, wide)
     group = Set{CI{2}}()
-    queue = [loc+dir]
+    queue = [loc + dir]
     while !isempty(queue)
         next_loc = pop!(queue)
         if next_loc in group
@@ -549,10 +549,10 @@ function _move_boxes!(M, loc, dir, wide)
         push!(group, next_loc)
         if wide
             push!(queue, _other_half(M, next_loc))
-            if M[next_loc + dir] in ('[', ']')
+            if M[next_loc+dir] in ('[', ']')
                 push!(queue, next_loc + dir)
             end
-        elseif !wide && M[next_loc + dir] == 'O'
+        elseif !wide && M[next_loc+dir] == 'O'
             push!(queue, next_loc + dir)
         end
     end
@@ -561,7 +561,7 @@ function _move_boxes!(M, loc, dir, wide)
         coords = collect(group)
         overlay = M[coords]
         M[coords] .= '.'
-        M[coords .+ dir] .= overlay
+        M[coords.+dir] .= overlay
         M[loc] = '.'
         M[loc+dir] = '@'
         return loc + dir
@@ -592,7 +592,7 @@ function _gps_sum(M, insts, char, wide)
         bot_loc = _try_move!(M, bot_loc, dir, wide)
     end
     box_locs = findall(==(char), M)
-    sum(100(loc[1] - 1) + loc[2]-1 for loc in box_locs)
+    sum(100(loc[1] - 1) + loc[2] - 1 for loc in box_locs)
 end
 
 function day15(path)
@@ -602,24 +602,27 @@ function day15(path)
     M = stack(split(map_str); dims=1)
     part1 = _gps_sum(M, insts, 'O', false)
 
-    M2 = stack(split(replace(map_str, "#"=>"##", "O"=>"[]", "."=>"..", "@"=>"@.")); dims=1)
+    M2 = stack(split(replace(map_str, "#" => "##", "O" => "[]", "." => "..", "@" => "@.")); dims=1)
     part2 = _gps_sum(M2, insts, '[', true)
 
     part1, part2
 end
 
 function _combo(oprand, A, B, C)
-    if 0 <= oprand <= 3
+    if oprand <= 3
         oprand
     elseif oprand == 4
         A
     elseif oprand == 5
         B
-    elseif oprand == 6
+    else
         C
-    elseif oprand == 7
-        error()
     end
+end
+
+function _dv(oprand, regA, regB, regC)
+    denom = 2^_combo(oprand, regA, regB, regC)
+    return trunc(Int, regA / denom)
 end
 
 function _exe_machine(regA, regB, regC, prog)
@@ -630,9 +633,7 @@ function _exe_machine(regA, regB, regC, prog)
         opcode, oprand = prog[pointer+1], prog[pointer+2]
         jumped = false
         if opcode == 0 #adv
-            num = regA
-            denom = 2^_combo(oprand, regA, regB, regC)
-            regA = trunc(Int, num / denom)
+            regA = _dv(oprand, regA, regB, regC)
         elseif opcode == 1 #bxl
             regB = xor(regB, oprand)
         elseif opcode == 2 #bst
@@ -650,13 +651,9 @@ function _exe_machine(regA, regB, regC, prog)
                 break
             end
         elseif opcode == 6 #bdv
-            num = regA
-            denom = 2^_combo(oprand, regA, regB, regC)
-            regB = trunc(Int, num / denom)
+            regB = _dv(oprand, regA, regB, regC)
         elseif opcode == 7 #cdv
-            num = regA
-            denom = 2^_combo(oprand, regA, regB, regC)
-            regC = trunc(Int, num / denom)
+            regC = _dv(oprand, regA, regB, regC)
         end
 
         if !jumped
@@ -675,23 +672,19 @@ function day17(path)
 
     regA = 0
     last_n = 0
+    N = length(prog)
     # search one digit at a time from the end
-    while true
-        @views for offset in 0:7
-            try_out = _exe_machine(regA+offset, regB, regC, prog)
-            if try_out == prog
-                regA += offset
-                @goto stop
-            end
+    for last_n in 0:N-1
+        regA *= 8 # one more digit
+        for offset in 0:7
+            temp = regA + offset
+            try_out = _exe_machine(temp, regB, regC, prog)
             if try_out[end-last_n] == prog[end-last_n]
-                regA += offset
-                regA *= 8
-                last_n += 1 # move to prev digit to search
+                regA = temp
                 break
             end
         end
     end
-    @label stop
     part1, regA
 end
 
