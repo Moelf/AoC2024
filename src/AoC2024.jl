@@ -608,6 +608,51 @@ function day15(path)
     part1, part2
 end
 
+function _DFS_maze(M, start_loc, end_loc)
+    # loc => lowest cost
+    seen = Dict((start_loc, RIGHT) => typemax(Int))
+    # loc, direction, cost so far, routes
+    queue = [(start_loc, RIGHT, 0, [start_loc])]
+
+    # cost => route
+    costs = Dict{Int, Vector{CI{2}}}()
+    while !isempty(queue)
+        loc, dir, cost, route = popfirst!(queue)
+        current_lowest_cost = get(seen, (loc, dir), typemax(Int))
+        isnewmin = cost <= current_lowest_cost
+        isnewmin || continue
+        seen[(loc, dir)] = min(current_lowest_cost, cost)
+
+        if loc == end_loc
+            current_route = get!(costs, cost, CI{2}[])
+            union!(current_route, route)
+            continue
+        end
+        for d in (UP, DOWN, LEFT, RIGHT)
+            if d == dir
+                next_loc = loc + d
+                M[next_loc] == '#' && continue
+                new_route = push!(copy(route), next_loc)
+                push!(queue, (next_loc, dir, cost+1, new_route))
+            elseif d != -dir # can't turn 180
+                push!(queue, (loc, d, cost + 1000, route))
+            end
+        end
+    end
+    costs
+end
+
+function day16(path)
+    M = stack(readlines(path); dims=1)
+    start_loc = findfirst(==('S'), M)
+    end_loc = findfirst(==('E'), M)
+
+    costs = _DFS_maze(M, start_loc, end_loc)
+    part1 = minimum(keys(costs))
+    part2 = length(costs[part1])
+    part1, part2
+end
+
 function _combo(oprand, A, B, C)
     if oprand <= 3
         oprand
