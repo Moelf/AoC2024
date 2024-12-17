@@ -528,5 +528,85 @@ function day14(path)
     part1, part2
 end
 
+_group_movable(M, group, dir) = all(loc -> M[loc + dir] != '#', group)
+
+function _other_half(M, loc)
+    if M[loc] == '['
+        loc + RIGHT
+    elseif M[loc] == ']'
+        loc + LEFT
+    end
+end
+
+function _move_boxes!(M, loc, dir, wide)
+    group = Set{CI{2}}()
+    queue = [loc+dir]
+    while !isempty(queue)
+        next_loc = pop!(queue)
+        if next_loc in group
+            continue
+        end
+        push!(group, next_loc)
+        if wide
+            push!(queue, _other_half(M, next_loc))
+            if M[next_loc + dir] in ('[', ']')
+                push!(queue, next_loc + dir)
+            end
+        elseif !wide && M[next_loc + dir] == 'O'
+            push!(queue, next_loc + dir)
+        end
+    end
+
+    if _group_movable(M, group, dir)
+        coords = collect(group)
+        overlay = M[coords]
+        M[coords] .= '.'
+        M[coords .+ dir] .= overlay
+        M[loc] = '.'
+        M[loc+dir] = '@'
+        return loc + dir
+    else
+        return loc
+    end
+end
+
+function _try_move!(M, loc, dir, wide)
+    next_loc = loc + dir
+    if M[next_loc] == '.' # space
+        M[next_loc] = '@'
+        M[loc] = '.'
+        return next_loc
+    elseif M[next_loc] == '#' # wall
+        return loc
+    else # box
+        return _move_boxes!(M, loc, dir, wide)
+    end
+end
+
+Gdirs(d) = d == '^' ? UP : d == '>' ? RIGHT : d == 'v' ? DOWN : LEFT
+
+function _gps_sum(M, insts, char, wide)
+    bot_loc = findfirst(==('@'), M)
+    for instruc in insts
+        dir = Gdirs(instruc)
+        bot_loc = _try_move!(M, bot_loc, dir, wide)
+    end
+    box_locs = findall(==(char), M)
+    sum(100(loc[1] - 1) + loc[2]-1 for loc in box_locs)
+end
+
+function day15(path)
+    map_str, inst_str = split(readchomp(path), "\n\n")
+    insts = replace(inst_str, '\n' => "")
+
+    M = stack(split(map_str); dims=1)
+    part1 = _gps_sum(M, insts, 'O', false)
+
+    M2 = stack(split(replace(map_str, "#"=>"##", "O"=>"[]", "."=>"..", "@"=>"@.")); dims=1)
+    part2 = _gps_sum(M2, insts, '[', true)
+
+    part1, part2
+end
+
 # include("./precompile.jl")
 end
