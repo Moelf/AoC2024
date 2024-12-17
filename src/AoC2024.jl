@@ -608,5 +608,92 @@ function day15(path)
     part1, part2
 end
 
+function _combo(oprand, A, B, C)
+    if 0 <= oprand <= 3
+        oprand
+    elseif oprand == 4
+        A
+    elseif oprand == 5
+        B
+    elseif oprand == 6
+        C
+    elseif oprand == 7
+        error()
+    end
+end
+
+function _exe_machine(regA, regB, regC, prog)
+    N = length(prog)
+    pointer = 0
+    outs = Int[]
+    while pointer < N
+        opcode, oprand = prog[pointer+1], prog[pointer+2]
+        jumped = false
+        if opcode == 0 #adv
+            num = regA
+            denom = 2^_combo(oprand, regA, regB, regC)
+            regA = trunc(Int, num / denom)
+        elseif opcode == 1 #bxl
+            regB = xor(regB, oprand)
+        elseif opcode == 2 #bst
+            regB = mod(_combo(oprand, regA, regB, regC), 8)
+        elseif opcode == 3 #jnz
+            if regA != 0
+                pointer = oprand
+                jumped = true
+            end
+        elseif opcode == 4 #bxc
+            regB = xor(regB, regC)
+        elseif opcode == 5 #out
+            push!(outs, mod(_combo(oprand, regA, regB, regC), 8))
+            if length(outs) >= N
+                break
+            end
+        elseif opcode == 6 #bdv
+            num = regA
+            denom = 2^_combo(oprand, regA, regB, regC)
+            regB = trunc(Int, num / denom)
+        elseif opcode == 7 #cdv
+            num = regA
+            denom = 2^_combo(oprand, regA, regB, regC)
+            regC = trunc(Int, num / denom)
+        end
+
+        if !jumped
+            pointer += 2
+        end
+    end
+    outs
+end
+
+function day17(path)
+    reg_str, prog_str = split(readchomp(path), "\n\n")
+    regA, regB, regC = (parse(Int, x.match) for x in eachmatch(r"\d+", reg_str))
+    prog = [parse(Int, x.match) for x in eachmatch(r"\d+", prog_str)]
+    outs = _exe_machine(regA, regB, regC, prog)
+    part1 = join(outs, ',')
+
+    regA = 0
+    last_n = 0
+    # search one digit at a time from the end
+    while true
+        @views for offset in 0:7
+            try_out = _exe_machine(regA+offset, regB, regC, prog)
+            if try_out == prog
+                regA += offset
+                @goto stop
+            end
+            if try_out[end-last_n] == prog[end-last_n]
+                regA += offset
+                regA *= 8
+                last_n += 1 # move to prev digit to search
+                break
+            end
+        end
+    end
+    @label stop
+    part1, regA
+end
+
 # include("./precompile.jl")
 end
