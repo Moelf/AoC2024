@@ -766,31 +766,40 @@ function _reset!(queue, visited, start_pos)
     push!(queue, (start_pos, 0))
 end
 
+function _fillto!(M, bytes, bi_end)
+    fill!(M, false)
+    for (x, y) in @view(bytes[begin:bi_end])
+        M[y+1, x+1] = true
+    end
+end
 
 function day18(path)
     bytes = [parse.(Int, nums) for nums in split.(eachline(path), ',')]
     M = fill(false, 71, 71)
     bound = CartesianIndices(M)
     start_pos = first(bound)
-    for (x, y) in @view(bytes[begin:1024])
-        M[y+1, x+1] = true
-    end
+    _fillto!(M, bytes, 1024)
 
     queue = [(start_pos, 0)]
     visited = fill(typemax(Int), size(M))
 
     part1 = _find_exit(M, queue, visited)
-    _reset!(queue, visited, start_pos)
 
-    i = 1025
-    while true
-        x, y = bytes[i]
-        M[y+1, x+1] = true
-        _find_exit(M, queue, visited) == typemax(Int) && break
+    # bisect
+    bi_start = 1025
+    bi_end = lastindex(bytes)
+    while bi_start != bi_end
+        i = (bi_start + bi_end) ÷ 2
         _reset!(queue, visited, start_pos)
-        i += 1
+        _fillto!(M, bytes, i)
+        isblocked = _find_exit(M, queue, visited) == typemax(Int)
+        if isblocked
+            bi_end = i
+        else
+            bi_start = i + 1
+        end
     end
-    part2 = join(bytes[i], ',')
+    part2 = join(bytes[bi_start], ',')
     part1, part2
 end
 
