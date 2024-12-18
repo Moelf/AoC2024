@@ -609,37 +609,40 @@ function day15(path)
 end
 
 function _DFS_maze(M, start_loc, end_loc)
-    # loc => lowest cost
-    seen = Dict((start_loc, RIGHT) => typemax(Int))
-    # loc, direction, cost so far, routes
-    queue = [(start_loc, RIGHT, 0, [start_loc])]
+    routes = [([start_loc], typemax(Int))]
+    visited = Dict((start_loc, RIGHT) => 0)
+    queue = [(start_loc, [start_loc], 0, RIGHT)]
 
-    # cost => route
-    costs = Dict{Int, Vector{CI{2}}}()
     while !isempty(queue)
-        loc, dir, cost, route = popfirst!(queue)
-        current_lowest_cost = get(seen, (loc, dir), typemax(Int))
-        isnewmin = cost <= current_lowest_cost
-        isnewmin || continue
-        seen[(loc, dir)] = min(current_lowest_cost, cost)
-
+        loc, history, curr_score, curr_dir = popfirst!(queue)
         if loc == end_loc
-            current_route = get!(costs, cost, CI{2}[])
-            union!(current_route, route)
+            push!(routes, (history, curr_score))
             continue
         end
+        if (loc, curr_dir) in keys(visited) && visited[(loc, curr_dir)] < curr_score
+            continue
+        end
+        visited[(loc, curr_dir)] = curr_score
+        nbranch = 0 # if already branched out, copy history
         for d in (UP, DOWN, LEFT, RIGHT)
-            if d == dir
-                next_loc = loc + d
-                M[next_loc] == '#' && continue
-                new_route = push!(copy(route), next_loc)
-                push!(queue, (next_loc, dir, cost+1, new_route))
-            elseif d != -dir # can't turn 180
-                push!(queue, (loc, d, cost + 1000, route))
+            d == curr_dir && continue
+            d == -curr_dir && continue
+            new_loc = loc + d
+            if M[new_loc] != '#' && new_loc ∉ history
+                new_history = nbranch > 0 ? copy(history) : history
+                nbranch += 1
+                push!(queue, (loc, new_history, curr_score + 1000, d))
             end
         end
+        d = curr_dir
+        new_loc = loc + d
+        if M[new_loc] != '#' && new_loc ∉ history
+            new_history = nbranch > 0 ? copy(history) : history
+            nbranch += 1
+            push!(queue, (new_loc, push!(new_history, new_loc), curr_score + 1, d))
+        end
     end
-    costs
+    routes
 end
 
 function day16(path)
@@ -647,9 +650,10 @@ function day16(path)
     start_loc = findfirst(==('S'), M)
     end_loc = findfirst(==('E'), M)
 
-    costs = _DFS_maze(M, start_loc, end_loc)
-    part1 = minimum(keys(costs))
-    part2 = length(costs[part1])
+    routes = _DFS_maze(M, start_loc, end_loc)
+    part1 = minimum(last, routes)
+    best_routes = filter(r -> r[2] == part1, routes)
+    part2 = length(unique(mapreduce(first, vcat, best_routes)))
     part1, part2
 end
 
