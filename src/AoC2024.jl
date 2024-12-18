@@ -761,7 +761,7 @@ function _find_exit(M, queue, visited)
 end
 
 function _reset!(queue, visited, start_pos)
-    visited .= typemax(Int)
+    fill!(visited, typemax(Int))
     empty!(queue)
     push!(queue, (start_pos, 0))
 end
