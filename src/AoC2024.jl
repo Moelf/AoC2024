@@ -737,5 +737,62 @@ function day17(path)
     part1, regA
 end
 
+function _find_exit(M, queue, visited)
+    bound = CartesianIndices(M)
+    exit_pos = last(bound)
+    while !isempty(queue)
+        pos, steps = popfirst!(queue)
+
+        curr_min = visited[pos]
+        if steps >= curr_min
+            continue
+        end
+        visited[pos] = steps
+        pos == exit_pos && break
+
+        for d in (UP, DOWN, LEFT, RIGHT)
+            next_pos = pos + d
+            next_pos ∉ bound && continue
+            M[next_pos] && continue
+            push!(queue, (next_pos, steps + 1))
+        end
+    end
+    visited[exit_pos]
+end
+
+function _reset!(queue, visited, start_pos)
+    visited .= typemax(Int)
+    empty!(queue)
+    push!(queue, (start_pos, 0))
+end
+
+
+function day18(path)
+    bytes = [parse.(Int, nums) for nums in split.(eachline(path), ',')]
+    M = fill(false, 71, 71)
+    bound = CartesianIndices(M)
+    start_pos = first(bound)
+    for (x, y) in @view(bytes[begin:1024])
+        M[y+1, x+1] = true
+    end
+
+    queue = [(start_pos, 0)]
+    visited = fill(typemax(Int), size(M))
+
+    part1 = _find_exit(M, queue, visited)
+    _reset!(queue, visited, start_pos)
+
+    i = 1025
+    while true
+        x, y = bytes[i]
+        M[y+1, x+1] = true
+        _find_exit(M, queue, visited) == typemax(Int) && break
+        _reset!(queue, visited, start_pos)
+        i += 1
+    end
+    part2 = join(bytes[i], ',')
+    part1, part2
+end
+
 # include("./precompile.jl")
 end
