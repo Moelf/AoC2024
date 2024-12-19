@@ -803,5 +803,36 @@ function day18(path)
     part1, part2
 end
 
+#https://julialang.zulipchat.com/#narrow/channel/469479-advent-of-code-.282024.29/topic/Day.2019/near/489968412
+function _ispossible(design, towels)
+    ncombos = fill(0, length(design) + 1) # n combos made it to n-th index
+    ncombos[1] = 1
+    for n in eachindex(design)
+        ncomb = ncombos[n]
+        ncomb == 0 && continue # no combo can get here
+        design_slice = @view design[n:end]
+        for towel in towels
+            towel_len = length(towel)
+            if startswith(design_slice, towel)
+                ncombos[n + towel_len] += ncomb
+            end
+        end
+    end
+    ncombos[end]
+end
+
+function day19(path)
+    towel_str, design_str = split(readchomp(path), "\n\n")
+    towels = split(towel_str, ", ")
+    designs = split(design_str, '\n')
+    part1 = part2 = 0
+    for design in designs
+        nways = _ispossible(design, towels)
+        part1 += nways > 0
+        part2 += nways
+    end
+    part1, part2
+end
+
 # include("./precompile.jl")
 end
