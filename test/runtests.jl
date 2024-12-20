@@ -24,7 +24,7 @@ end
 
         @testset verbose = true "$day_num_str" begin
             for lang in instances(Languages)
-                lang == Rust && parse(Int, day_num_str) > mk_rust_progress && continue
+                lang == Rust && parse(Int, day_num_str[4:end]) > mk_rust_progress && continue
                 @testset "$lang" begin
                     for (input_path, reference_output) in inputs_solutions
                         isnothing(reference_output) && continue
