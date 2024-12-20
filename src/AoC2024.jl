@@ -834,5 +834,40 @@ function day19(path)
     part1, part2
 end
 
+function _cheat(normal_track, t1, t2)
+    c1 = c2 = 0
+    fi = firstindex(normal_track)
+    li = lastindex(normal_track)
+    for i in fi:li-102
+        start = normal_track[i]
+        for j in i+102:li
+            nom_distance = j - i
+            landing = normal_track[j]
+            man_distance = sum(abs, (landing - start).I)
+            saving = nom_distance - man_distance >= 100
+            !saving && continue
+            c1 += man_distance <= t1
+            c2 += man_distance <= t2
+        end
+    end
+    return c1, c2
+end
+
+function day20(path)
+    M = stack(readlines(path); dims=1)
+    prev_pos = start_pos = findfirst(==('S'), M)
+    normal_track = [start_pos]
+    while M[start_pos] != 'E'
+        for d in (UP, DOWN, LEFT, RIGHT)
+            next_pos = start_pos + d
+            (next_pos == prev_pos || M[next_pos] == '#') && continue
+            push!(normal_track, next_pos)
+            prev_pos, start_pos = start_pos, next_pos
+            break
+        end
+    end
+    _cheat(normal_track, 2, 20)
+end
+
 # include("./precompile.jl")
 end
