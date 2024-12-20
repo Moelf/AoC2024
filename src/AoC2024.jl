@@ -390,21 +390,22 @@ function day11(path)
     part1, part2
 end
 
-function _find_region(M, explore, seed)
+function _find_region!(M, queue, region, explored, seed)
     bounds = CartesianIndices(M)
     plant = M[seed]
-    queue = [seed]
-    region = Set{CI{2}}()
+    empty!(queue)
+    push!(queue, seed)
+    empty!(region)
     while !isempty(queue)
         loc = pop!(queue)
         push!(region, loc)
-        explore[loc] = true
+        explored[loc] = true
 
         for d in (UP, DOWN, LEFT, RIGHT)
             next_loc = loc + d
             next_loc ∉ bounds && continue
+            explored[next_loc] && continue
             M[next_loc] != plant && continue
-            explore[next_loc] && continue
             if next_loc ∉ region
                 push!(queue, next_loc)
             end
@@ -447,16 +448,18 @@ end
 
 function day12(path)
     M = stack(readlines(path); dims=1)
-    explore = fill(false, size(M))
+    explored = fill(false, size(M))
+    seed = findfirst(iszero, explored)
+    queue = CI{2}[]
+    region = Set{CI{2}}()
     part1 = part2 = 0
-    seed = findfirst(iszero, explore)
     while !isnothing(seed)
-        region = _find_region(M, explore, seed)
+        _find_region!(M, queue, region, explored, seed)
         area = length(region)
         nfences, nsides = _ncorners(region)
         part1 += area * nfences
         part2 += area * nsides
-        seed = findnext(!, explore, seed)
+        seed = findnext(!, explored, seed)
     end
     part1, part2
 end
@@ -815,7 +818,7 @@ function _ispossible(design, towels)
         for towel in towels
             towel_len = length(towel)
             if startswith(design_slice, towel)
-                ncombos[n + towel_len] += ncomb
+                ncombos[n+towel_len] += ncomb
             end
         end
     end
