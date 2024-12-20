@@ -10,6 +10,7 @@ mod day08;
 mod day09;
 mod day10;
 mod day11;
+mod day12;
 
 /// To run:
 /// $ [executable-name] dayXX path/to/input.txt
@@ -32,6 +33,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "day09" => day09::solve(input_filepath),
         "day10" => day10::solve(input_filepath),
         "day11" => day11::solve(input_filepath),
+        "day12" => shared::solve(input_filepath, day12::solve_str),
         _ => panic!("mk didn't do homework for {}", task),
     }
 }
