@@ -7,29 +7,6 @@
 using namespace std;
 
 namespace {
-    void printReachabilityMap(const vector<vector<unordered_set<int>>>& rm) {
-        for (const auto & l : rm) {
-            for (const auto & r : l) {
-                std::cout << r.size();
-            }
-            std::cout << std::endl;
-        }
-    }
-
-    void printReachabilityWithCount(const vector<vector<unordered_map<int, int>>>& rm, int key) {
-        for (const auto & l : rm) {
-            for (const auto & r : l) {
-                int value{0};
-                auto iter = r.find(key);
-                if (iter != r.end()) {
-                    value = iter->second;
-                }
-                std::cout << value;
-            }
-            std::cout << std::endl;
-        }
-    }
-
     int p1_score(const vector<vector<unordered_set<int>>>& rm, const vector<pair<int, int>>& starts) {
         int score{0};
         for (const auto & coord : starts) {
