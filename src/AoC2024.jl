@@ -390,33 +390,31 @@ function day11(path)
     part1, part2
 end
 
-function _find_region(locs)
-    end_idx = 1
-    nfences = 4
-    region = [popfirst!(locs)]
-    while end_idx <= lastindex(locs)
-        next_loc = locs[end_idx]
-        left_adj = (next_loc + LEFT) ∈ region
-        right_adj = (next_loc + RIGHT) ∈ region
-        down_adj = (next_loc + DOWN) ∈ region
-        up_adj = (next_loc + UP) ∈ region
-        n_adj = left_adj + right_adj + down_adj + up_adj
+function _find_region(M, explore, seed)
+    bounds = CartesianIndices(M)
+    plant = M[seed]
+    queue = [seed]
+    region = Set{CI{2}}()
+    while !isempty(queue)
+        loc = pop!(queue)
+        push!(region, loc)
+        explore[loc] = true
 
-        if up_adj || left_adj || right_adj || down_adj
-            push!(region, next_loc)
-            deleteat!(locs, end_idx)
-            nfences += 2
-            nfences -= (n_adj - 1) * 2
-
-            end_idx = 1
-        else
-            end_idx += 1
+        for d in (UP, DOWN, LEFT, RIGHT)
+            next_loc = loc + d
+            next_loc ∉ bounds && continue
+            M[next_loc] != plant && continue
+            explore[next_loc] && continue
+            if next_loc ∉ region
+                push!(queue, next_loc)
+            end
         end
     end
-    return region, nfences
+    return region
 end
 
 function _ncorners(region)
+    nfences = 0
     nsides = 0
     for loc in region
         Δ = 0
@@ -424,6 +422,8 @@ function _ncorners(region)
         right_adj = (loc + RIGHT) ∈ region
         down_adj = (loc + DOWN) ∈ region
         up_adj = (loc + UP) ∈ region
+        n_adj = left_adj + right_adj + down_adj + up_adj
+        nfences += (4 - n_adj)
 
         lt = (loc + UP + LEFT) ∈ region
         rt = (loc + UP + RIGHT) ∈ region
@@ -442,21 +442,21 @@ function _ncorners(region)
 
         nsides += Δ
     end
-    nsides
+    nfences, nsides
 end
 
 function day12(path)
     M = stack(readlines(path); dims=1)
+    explore = fill(false, size(M))
     part1 = part2 = 0
-    for ch in unique(M)
-        locs = findall(==(ch), M)
-        while !isempty(locs)
-            region, nfences = _find_region(locs)
-            area = length(region)
-            part1 += area * nfences
-            nsides = _ncorners(region)
-            part2 += area * nsides
-        end
+    seed = findfirst(iszero, explore)
+    while !isnothing(seed)
+        region = _find_region(M, explore, seed)
+        area = length(region)
+        nfences, nsides = _ncorners(region)
+        part1 += area * nfences
+        part2 += area * nsides
+        seed = findnext(!, explore, seed)
     end
     part1, part2
 end
