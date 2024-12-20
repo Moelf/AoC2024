@@ -5,6 +5,15 @@ const cargo_path = joinpath(pkg_dir, "src", "mkrust", "Cargo.toml")
 
 const day_num_strs = "day" .* lpad.(1:25, 2, '0')
 
+const mk_rust_progress = (
+    joinpath(pkg_dir, "src", "mkrust", "src")
+    |> readdir
+    |> filter(startswith("day"))
+    .|> (s -> s[4:5])
+    .|> (s -> parse(Int, s))
+    |> maximum
+)
+
 function get_all_inputs(day_num_str)
     input_paths = readdir(joinpath(pkg_dir, "input"))
     return filter(startswith(day_num_str), input_paths)
