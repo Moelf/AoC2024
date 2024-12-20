@@ -42,7 +42,9 @@ fn dfs(
     (r, c): (i32, i32),
     look_for: u8,
 ) {
-    if !in_bounds((r, c), (map.len(), map[0].len())) {
+    // in_bounds sig change
+    // backwards compat fix. don't want to bother rewriting the whole thing
+    if !in_bounds((r as usize, c as usize), (0, 0), (map.len(), map[0].len())) {
         return;
     }
     let (r, c) = (r as usize, c as usize);
