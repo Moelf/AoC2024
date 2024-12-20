@@ -340,6 +340,7 @@ function _findtrail(M, pos)
         pos_height = M[pos]
         if pos_height == 9
             push!(npeak, pos)
+            continue
         end
         for d in (UP, DOWN, LEFT, RIGHT)
             next_pos = pos + d
