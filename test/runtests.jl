@@ -17,12 +17,14 @@ function get_all_inputs_solutions(day_num_str)
 end
 
 @testset verbose=true "AoC2024" begin
+    local mk_rust_progress = 11
     for day_num_str in day_num_strs
         inputs_solutions = get_all_inputs_solutions(day_num_str)
         isempty(inputs_solutions) && continue
 
         @testset verbose = true "$day_num_str" begin
             for lang in instances(Languages)
+                lang == Rust && parse(Int, day_num_str) > mk_rust_progress && continue
                 @testset "$lang" begin
                     for (input_path, reference_output) in inputs_solutions
                         isnothing(reference_output) && continue
