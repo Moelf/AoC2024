@@ -17,7 +17,6 @@ function get_all_inputs_solutions(day_num_str)
 end
 
 @testset verbose=true "AoC2024" begin
-    local mk_rust_progress = 11
     for day_num_str in day_num_strs
         inputs_solutions = get_all_inputs_solutions(day_num_str)
         isempty(inputs_solutions) && continue
