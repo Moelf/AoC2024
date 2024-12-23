@@ -10,10 +10,10 @@ pub fn str_to_vec_vec<T>(instr: &str, map_char: impl Fn(char) -> T) -> Vec<Vec<T
 
 pub fn in_bounds(
     (r, c): (usize, usize),
-    (dr, dc): (i32, i32),
+    (dr, dc): (i8, i8),
     (nr, nc): (usize, usize),
 ) -> Option<(usize, usize)> {
-    let (rr, cc) = (r as i32 + dr, c as i32 + dc);
+    let (rr, cc) = (r as i32 + i32::from(dr), c as i32 + i32::from(dc));
     if 0 <= rr && (rr as usize) < nr && 0 <= cc && (cc as usize) < nc {
         Some((rr as usize, cc as usize))
     } else {
