@@ -19,6 +19,10 @@ function get_all_inputs(day_num_str)
     return filter(startswith(day_num_str), input_paths)
 end
 
+can_run_solution(day_num_str, ::Val{Cpp}) = joinpath(pkg_dir, "bazel-bin/src/cpp/$day_num_str") |> isfile
+can_run_solution(day_num_str, ::Val{Rust}) = mk_rust_progress >= parse(Int, day_num_str[4:5])
+can_run_solution(day_num_str, ::Val{Julia}) = true
+
 function run_solution(input_path, day_num_str, ::Val{Cpp})
     exec_path = joinpath(pkg_dir, "bazel-bin/src/cpp/$day_num_str")
     return readlines(`$exec_path $input_path`)
