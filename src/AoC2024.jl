@@ -873,5 +873,55 @@ function day20(path)
     _cheat(normal_track, 2, 20)
 end
 
+function _proc_secret(num)
+    num1 = num * 64
+    num ⊻= num1
+    num = mod(num, 16777216)
+
+    num2 = num ÷ 32
+    num ⊻= num2
+    num = mod(num, 16777216)
+
+    num3 = num * 2048
+    num ⊻= num3
+    num = mod(num, 16777216)
+end
+
+function _find_price(num, seq, diff, prices, one_price)
+    N = lastindex(diff)
+    seq[begin] = rem(num, 10)
+    for i in 1:N
+        num = _proc_secret(num)
+        i1 = rem(num, 10)
+        seq[i+1] = i1
+        diff[i] = i1 - seq[i]
+    end
+    for j in 4:N
+        changes = hash(@view diff[j-3:j])
+        if changes ∉ one_price
+            push!(one_price, changes)
+            P = seq[j+1]
+            prices[changes] = get(prices, changes, 0) + P
+        end
+    end
+    empty!(one_price)
+    return num
+end
+
+function day22(path)
+    nums = parse.(Int, split(readchomp(path)))
+    N = 2000
+    seq = fill(0, N+1)
+    diff = similar(seq, N)
+    prices = Dict(UInt64(0) => 0)
+    one_price = Set(UInt64(0))
+    part1 = 0
+    for num in nums
+        part1 += _find_price(num, seq, diff, prices, one_price)
+    end
+    part2 = maximum(values(prices))
+    part1, part2
+end
+
 # include("./precompile.jl")
 end
