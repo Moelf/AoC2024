@@ -135,16 +135,16 @@ fn solve_p1_then_p2(reindeer_map: &ReindeerMap) -> (usize, usize) {
         }
         for (neighbour, d_dist) in reindeer_map.get_neighbours(pos_and_dir) {
             let new_dist = distance + d_dist;
-            if !dists.contains_key(&neighbour) || dists[&neighbour] >= new_dist {
+            if !dists.contains_key(&neighbour) || dists[&neighbour] > new_dist {
                 dists.insert(neighbour, new_dist);
                 queue.push(PosDirAndDistance {
                     pos_and_dir: neighbour,
                     distance: new_dist,
                 });
-                prevs
-                    .entry(neighbour)
-                    .or_insert_with(HashSet::new)
-                    .insert(pos_and_dir);
+                prevs.insert(neighbour, HashSet::from([pos_and_dir]));
+            }
+            else if dists[&neighbour] == new_dist {
+                prevs.get_mut(&neighbour).unwrap().insert(pos_and_dir);
             }
         }
         done.insert(pos_and_dir);
