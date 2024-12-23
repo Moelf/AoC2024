@@ -929,7 +929,7 @@ function _build_LAN(path)
     computers = unique!(vcat(first.(lines), last.(lines)))
     connections = Set((("", ""),))
     for L in lines
-        l,r = L
+        l, r = L
         push!(connections, (l, r))
         push!(connections, (r, l))
     end
@@ -949,13 +949,15 @@ function day23(path)
     part1 = 0
     for i in eachindex(computers)
         ci = computers[i]
+        ct = startswith(ci, "t")
         for j in i+1:lastindex(computers)
             ji = computers[j]
             (ci, ji) ∉ connections && continue
+            jt = startswith(ji, "t")
             for k in j+1:lastindex(computers)
                 ki = computers[k]
                 if (ji, ki) ∈ connections && (ci, ki) ∈ connections
-                    if startswith(ci, "t") || startswith(ji, "t") || startswith(ki, "t")
+                    if ct || jt || startswith(ki, "t")
                         part1 += 1
                     end
                 end
@@ -964,14 +966,10 @@ function day23(path)
     end
 
     cliques = [Set([c]) for c in computers]
-    for CLI in cliques
-        @label retry
-        for c in computers
-            c ∈ CLI && continue
-            if _all_connected(c, CLI, connections)
-                push!(CLI, c)
-                @goto retry
-            end
+    for CLI in cliques, c in computers
+        c ∈ CLI && continue
+        if _all_connected(c, CLI, connections)
+            push!(CLI, c)
         end
     end
     clique_idx = findmax(length, cliques)[2]
