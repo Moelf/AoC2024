@@ -7,7 +7,7 @@ struct Robot {
     c: usize,
 }
 
-fn dir_to_dr_dc(dir: char) -> Result<(i32, i32), String> {
+fn dir_to_dr_dc(dir: char) -> Result<(i8, i8), String> {
     match dir {
         '>' => Ok((0, 1)),
         '<' => Ok((0, -1)),
@@ -20,11 +20,7 @@ fn dir_to_dr_dc(dir: char) -> Result<(i32, i32), String> {
 impl Robot {
     fn try_move(&mut self, warehouse: &mut Vec<Vec<char>>, dir: char) -> Result<(), String> {
         let (dr, dc) = dir_to_dr_dc(dir)?;
-        let (nr, nc) = (self.r as i32 + dr, self.c as i32 + dc);
-        if nr < 0 || nc < 0 {
-            return Err(String::from("robot shouldn't be at edge"));
-        }
-        let (nr, nc) = (nr as usize, nc as usize);
+        let (nr, nc) = in_bounds((self.r, self.c), (dr, dc), (warehouse.len(), warehouse[0].len())).expect("robot shouldn't be at edge");
         move_warehouse(warehouse, (nr, nc), (dr, dc))?;
         assert!(warehouse[nr][nc] == '.');
         self.r = nr;
@@ -36,7 +32,7 @@ impl Robot {
 fn move_warehouse(
     warehouse: &mut Vec<Vec<char>>,
     (r, c): (usize, usize),
-    (dr, dc): (i32, i32),
+    (dr, dc): (i8, i8),
 ) -> Result<(), String> {
     if let None = in_bounds((r, c), (0, 0), (warehouse.len(), warehouse[0].len())) {
         return Err(String::from("not in bounds"));
@@ -134,7 +130,7 @@ impl WideWarehouse {
     // input row and cols must be within bounds
     fn move_things(
         &mut self,
-        (dr, dc): (i32, i32),
+        (dr, dc): (i8, i8),
         row: usize,
         cols: Vec<usize>,
     ) -> Result<(), String> {
@@ -182,7 +178,7 @@ impl WideWarehouse {
                             moving_bot = true;
                         }
                         next_cols.push(col);
-                        let nr = (row as i32 + dr) as usize;
+                        let nr = (row as i32 + i32::from(dr)) as usize;
                         if self.map[nr][col] == '[' {
                             next_cols.push(col + 1);
                         } else if self.map[nr][col] == ']' {
@@ -194,7 +190,7 @@ impl WideWarehouse {
                 }
             }
             next_cols.dedup();
-            let nr = (row as i32 + dr) as usize;
+            let nr = (row as i32 + i32::from(dr)) as usize;
             self.move_things((dr, 0), nr, next_cols)?;
             // success!
             for col in cols {
