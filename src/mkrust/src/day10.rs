@@ -44,10 +44,10 @@ fn dfs(
 ) {
     // in_bounds sig change
     // backwards compat fix. don't want to bother rewriting the whole thing
-    if !in_bounds((r as usize, c as usize), (0, 0), (map.len(), map[0].len())) {
+    let Some((r, c)) = in_bounds((r as usize, c as usize), (0, 0), (map.len(), map[0].len()))
+    else {
         return;
-    }
-    let (r, c) = (r as usize, c as usize);
+    };
     let height_here = map[r][c];
     if height_here != look_for {
         return;
@@ -84,7 +84,8 @@ mod tests {
 8765
 9876"
             )
-            .unwrap().0,
+            .unwrap()
+            .0,
             1
         );
     }

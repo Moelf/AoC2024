@@ -36,12 +36,12 @@ pub fn solve_str(instr: &str) -> Result<(usize, usize), Box<dyn Error>> {
                     fences += [(-1, 0), (0, -1), (0, 1), (1, 0)]
                         .iter()
                         .map(|&(dr, dc)| {
-                            if !in_bounds((r, c), (dr, dc), (plants.len(), plants[0].len())) {
+                            let Some((rr, cc)) =
+                                in_bounds((r, c), (dr, dc), (plants.len(), plants[0].len()))
+                            else {
                                 return 1;
-                            }
-                            match plants[(r as i32 + dr) as usize][(c as i32 + dc) as usize]
-                                == this_plant
-                            {
+                            };
+                            match plants[rr][cc] == this_plant {
                                 true => 0,
                                 false => 1,
                             }
@@ -99,10 +99,9 @@ fn corner_type(
     // |          |          |
     // +----------+----------+
     let answer = match [(-1, -1), (-1, 0), (0, -1), (0, 0)].map(|(dy, dx)| {
-        if !in_bounds((y, x), (dy, dx), (plants.len(), plants[0].len())) {
+        let Some((yy, xx)) = in_bounds((y, x), (dy, dx), (plants.len(), plants[0].len())) else {
             return false;
-        }
-        let (yy, xx) = ((y as i32 + dy) as usize, (x as i32 + dx) as usize);
+        };
         let result = plants[yy][xx] == plant;
         result
     }) {
