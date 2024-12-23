@@ -8,9 +8,17 @@ pub fn str_to_vec_vec<T>(instr: &str, map_char: impl Fn(char) -> T) -> Vec<Vec<T
         .collect()
 }
 
-pub fn in_bounds((r, c): (usize, usize), (dr, dc): (i32, i32), (nr, nc): (usize, usize)) -> bool {
+pub fn in_bounds(
+    (r, c): (usize, usize),
+    (dr, dc): (i32, i32),
+    (nr, nc): (usize, usize),
+) -> Option<(usize, usize)> {
     let (rr, cc) = (r as i32 + dr, c as i32 + dc);
-    0 <= rr && (rr as usize) < nr && 0 <= cc && (cc as usize) < nc
+    if 0 <= rr && (rr as usize) < nr && 0 <= cc && (cc as usize) < nc {
+        Some((rr as usize, cc as usize))
+    } else {
+        None
+    }
 }
 
 pub fn solve(
@@ -46,10 +54,5 @@ pub fn get_in_bound_udlr(
 ) -> impl IntoIterator<Item = (usize, usize)> {
     [(-1, 0), (0, -1), (0, 1), (1, 0)]
         .iter()
-        .filter_map(
-            move |&(dr, dc)| match in_bounds((r, c), (dr, dc), (nr, nc)) {
-                true => Some(((r as i32 + dr) as usize, (c as i32 + dc) as usize)),
-                false => None,
-            },
-        )
+        .filter_map(move |&(dr, dc)| in_bounds((r, c), (dr, dc), (nr, nc)))
 }
