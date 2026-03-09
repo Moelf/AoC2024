@@ -36,7 +36,7 @@ jobs:
         with:
           path: "~/.cache/bazel"
           key: bazel
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - name: Run benchmarks
         run: |
